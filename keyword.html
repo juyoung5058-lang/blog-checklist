@@ -1,0 +1,2345 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1F5C46">
+<meta name="color-scheme" content="light">
+<meta name="description" content="시드 키워드의 연관·롱테일 키워드 검색량과 블로그 문서 수로 경쟁 비율을 계산해 황금키워드를 골라 주는 무료 도구. 예시 데이터로 바로 체험하거나 내 네이버 API 키로 실제 조회할 수 있어요.">
+<meta property="og:title" content="황금키워드 분석기 · 여행쪼아">
+<meta property="og:description" content="검색량과 블로그 문서 수로 경쟁 비율을 계산해 S급 황금키워드부터 포화 키워드까지 자동 판정합니다.">
+<meta property="og:type" content="website">
+<title>황금키워드 분석기 · 여행쪼아</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden]{ display:none !important; }
+  :root{
+    --paper:#F6F2EA;
+    --paper-2:#FBF8F3;
+    --card:#FFFDF9;
+    --ink:#1D211E;
+    --ink-2:#4B5049;
+    --muted:#8C8B81;
+    --line:#E5DED0;
+    --line-2:#EFE9DD;
+    --green:#1F5C46;
+    --green-2:#2C7A5D;
+    --green-soft:#E7F0E9;
+    --gold:#8A6414;
+    --gold-2:#B08A2E;
+    --gold-soft:#FAF1DA;
+    --amber:#A9701F;
+    --amber-soft:#F8EFDD;
+    --red:#A6432F;
+    --red-soft:#F8E7E1;
+    --shadow:0 1px 2px rgba(29,33,30,.05), 0 18px 40px -28px rgba(29,33,30,.35);
+    --radius:16px;
+  }
+  html{ -webkit-text-size-adjust:100%; scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 420px at 15% -10%, #FDFBF6 0%, rgba(253,251,246,0) 70%),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', system-ui, sans-serif;
+    font-size:15px;
+    line-height:1.65;
+    letter-spacing:-0.01em;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:#D9E7DD; }
+  .wrap{ max-width:1120px; margin:0 auto; padding:30px 18px 56px; }
+
+  /* ---------- header ---------- */
+  .hero{ padding-bottom:24px; border-bottom:1px solid var(--line); }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:11px; font-weight:700; letter-spacing:.18em; text-transform:uppercase;
+    color:var(--gold);
+  }
+  .eyebrow::before{ content:""; width:22px; height:1px; background:var(--gold); display:inline-block; }
+  h1{
+    margin:12px 0 10px;
+    font-size:clamp(25px, 4.4vw, 35px);
+    line-height:1.26;
+    font-weight:800;
+    letter-spacing:-0.035em;
+  }
+  .lede{ margin:0; color:var(--ink-2); font-size:14.5px; max-width:58ch; word-break:keep-all; }
+  .hero-meta{ display:flex; flex-wrap:wrap; gap:7px; margin-top:15px; }
+  .pill{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:12px; font-weight:500; color:var(--ink-2);
+    background:#FFFDF8; border:1px solid var(--line);
+    padding:5px 11px; border-radius:999px;
+  }
+  .pill b{ font-weight:700; color:var(--green); }
+
+  /* ---------- layout ---------- */
+  .layout{ display:grid; grid-template-columns:minmax(0,1.52fr) minmax(0,1fr); gap:18px; margin-top:22px; align-items:start; }
+  .col{ display:grid; gap:18px; min-width:0; }
+  @media (min-width:981px){ .side{ position:sticky; top:88px; } }
+  @media (max-width:980px){ .layout{ grid-template-columns:minmax(0,1fr); } }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px;
+    box-shadow:var(--shadow);
+    min-width:0;
+  }
+  .sec-head{ display:flex; align-items:baseline; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
+  .sec-no{
+    font-size:11px; font-weight:700; letter-spacing:.12em; color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+  .sec-title{ font-size:16.5px; font-weight:800; letter-spacing:-0.025em; margin:0; }
+  .sec-desc{ margin:-6px 0 16px; color:var(--muted); font-size:13px; }
+  .side-head{ margin-bottom:13px; }
+  .side-k{ display:block; font-size:10.5px; font-weight:700; letter-spacing:.16em; color:var(--muted); margin-bottom:4px; }
+
+  /* ---------- mode switch ---------- */
+  .mode-switch{
+    display:grid; grid-template-columns:1fr 1fr; gap:8px;
+    background:#F4EFE5; border:1px solid var(--line-2); border-radius:13px; padding:5px;
+  }
+  .mode-btn{
+    display:flex; flex-direction:column; align-items:flex-start; gap:1px;
+    font-family:inherit; text-align:left; cursor:pointer;
+    background:transparent; border:1px solid transparent; border-radius:10px;
+    padding:9px 12px; font-size:13px; font-weight:700; color:var(--ink-2); letter-spacing:-0.015em;
+    transition:background .16s, color .16s, box-shadow .16s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .mode-btn small{ font-size:11px; font-weight:500; color:var(--muted); }
+  .mode-btn:hover{ background:#EFE8DA; }
+  .mode-btn[aria-pressed="true"]{
+    background:#FFFDF9; color:var(--green);
+    box-shadow:0 1px 2px rgba(29,33,30,.06), 0 0 0 1px var(--line);
+  }
+  .mode-btn[aria-pressed="true"] small{ color:#6B8A78; }
+  .mode-btn:focus-visible{ outline:3px solid rgba(31,92,70,.22); outline-offset:1px; }
+
+  /* ---------- fields ---------- */
+  .field{ display:grid; gap:7px; }
+  .field label{ font-size:13px; font-weight:700; color:var(--ink-2); letter-spacing:-0.01em; }
+  .field .hint{ font-size:11.5px; color:var(--muted); font-weight:400; margin-left:6px; }
+  input[type=text], input[type=password], input[type=url], select, textarea{
+    width:100%; font-family:inherit; font-size:15px; color:var(--ink);
+    background:#FFFEFB; border:1px solid var(--line); border-radius:11px;
+    padding:12px 14px; line-height:1.6;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  input::placeholder, textarea::placeholder{ color:#B3B0A4; }
+  input:focus, select:focus, textarea:focus{ outline:none; border-color:var(--green); box-shadow:0 0 0 3px rgba(31,92,70,.12); }
+  .seed-field{ margin-top:16px; }
+  .seed-row{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; }
+  .seed-row .btn{ white-space:nowrap; }
+  @media (max-width:520px){
+    .seed-row{ grid-template-columns:minmax(0,1fr); }
+  }
+  .examples{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:2px; }
+  .examples .ex-k{ font-size:11.5px; color:var(--muted); margin-right:2px; }
+  .ex-chip{
+    font-family:inherit; font-size:12px; font-weight:600; color:var(--ink-2);
+    background:#FBF7EE; border:1px dashed #DCD2BE; border-radius:999px;
+    padding:5px 11px; cursor:pointer; letter-spacing:-0.01em;
+    transition:background .15s, border-color .15s, color .15s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .ex-chip:hover{ background:#F6EFDE; border-color:var(--gold-2); color:var(--gold); }
+  .ex-chip:focus-visible{ outline:3px solid rgba(31,92,70,.2); outline-offset:2px; }
+
+  .notice{
+    display:flex; gap:8px; align-items:flex-start;
+    font-size:12px; line-height:1.55; color:#7A6A46;
+    background:#FBF6E9; border:1px solid #EDE0C4; border-radius:11px;
+    padding:10px 12px; margin-top:12px;
+  }
+  .notice b{ color:#6A5622; }
+  .notice.warn{ background:var(--amber-soft); border-color:#EEDDBB; color:#7A5A28; }
+
+  /* ---------- api panel ---------- */
+  .api-panel{ margin-top:16px; padding-top:16px; border-top:1px dashed var(--line); }
+  .api-grid{ display:grid; grid-template-columns:1fr; gap:12px; }
+  @media (min-width:700px){ .api-grid{ grid-template-columns:1fr 1fr; } }
+  .api-group{ background:#FCFAF4; border:1px solid var(--line-2); border-radius:12px; padding:13px; }
+  .api-group.full{ grid-column:1 / -1; }
+  .api-group .g-k{ font-size:11.5px; font-weight:800; color:var(--ink-2); letter-spacing:.02em; margin-bottom:2px; }
+  .api-group .g-s{ font-size:11px; color:var(--muted); margin-bottom:10px; line-height:1.5; }
+  .api-group .field + .field{ margin-top:10px; }
+  .api-group input{ font-size:13.5px; padding:9px 11px; background:#FFFEFB; }
+  .api-actions{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px; }
+  .api-state{ font-size:11.5px; color:var(--muted); }
+
+  .guide{ margin-top:14px; border:1px solid var(--line-2); border-radius:12px; background:#FCFAF4; overflow:hidden; }
+  .guide summary{
+    cursor:pointer; list-style:none; padding:12px 14px;
+    font-size:12.5px; font-weight:700; color:var(--ink-2);
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+  }
+  .guide summary::-webkit-details-marker{ display:none; }
+  .guide summary .g-arrow{ font-size:11px; color:var(--muted); transition:transform .16s; }
+  .guide[open] summary .g-arrow{ transform:rotate(180deg); }
+  .guide summary:hover{ background:#F8F3E7; }
+  .guide-body{ padding:0 14px 14px; border-top:1px dashed var(--line); }
+  .steps{ counter-reset:st; list-style:none; margin:14px 0 12px; padding:0; display:grid; gap:9px; }
+  .steps li{ position:relative; padding-left:27px; font-size:12px; color:var(--ink-2); line-height:1.6; }
+  .steps li::before{
+    counter-increment:st; content:counter(st);
+    position:absolute; left:0; top:1px;
+    width:18px; height:18px; border-radius:50%;
+    background:var(--green-soft); color:var(--green);
+    font-size:10.5px; font-weight:800; display:grid; place-items:center;
+  }
+  .steps li b{ font-weight:700; color:var(--ink); }
+  .steps li code{ font-size:11px; background:#F1EADB; border-radius:4px; padding:1px 4px; }
+  .code-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:4px 0 7px; }
+  .code-head .c-k{ font-size:11.5px; font-weight:700; color:var(--muted); }
+  pre.code{
+    margin:0; max-height:280px; overflow:auto;
+    background:#22271F; color:#E7E3D6; border-radius:10px;
+    padding:13px 14px; font-size:11px; line-height:1.6;
+    font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    -webkit-overflow-scrolling:touch;
+  }
+  .guide-note{ font-size:11px; color:var(--muted); line-height:1.6; margin-top:9px; }
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:7px;
+    font-family:inherit; font-size:13.5px; font-weight:700; letter-spacing:-0.01em;
+    border-radius:11px; padding:13px 16px; cursor:pointer;
+    border:1px solid var(--line); background:#FFFEFB; color:var(--ink);
+    transition:background .15s, border-color .15s, transform .12s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .btn:hover{ background:#FAF6EE; border-color:#D5CCB8; }
+  .btn:active{ transform:translateY(1px); }
+  .btn:focus-visible{ outline:3px solid rgba(31,92,70,.22); outline-offset:2px; }
+  .btn:disabled{ opacity:.6; cursor:progress; }
+  .btn-primary{ background:var(--green); border-color:var(--green); color:#fff; }
+  .btn-primary:hover{ background:#1A503C; border-color:#1A503C; }
+  .btn-sm{ font-size:12px; padding:8px 12px; border-radius:9px; gap:5px; }
+  .btn-ghost{ color:var(--muted); font-weight:600; }
+  .btn-ghost:hover{ color:var(--red); border-color:#E7CFC7; background:#FDF4F1; }
+
+  /* ---------- result ---------- */
+  .src-badge{
+    margin-left:auto; font-size:10.5px; font-weight:700; letter-spacing:.02em;
+    padding:3px 9px; border-radius:999px;
+    background:#F1EADA; color:#7A6A46; border:1px solid #E7DCC4;
+  }
+  .src-badge.live{ background:var(--green-soft); color:var(--green); border-color:#CFE2D5; }
+  .src-badge.mock{ background:var(--amber-soft); color:#8A5B15; border-color:#EEDDBB; }
+
+  .result-hero{ display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+  .seed-name{ font-size:20px; font-weight:800; letter-spacing:-0.03em; line-height:1.3; word-break:break-word; }
+  .seed-sub{ font-size:12.5px; color:var(--ink-2); margin-top:4px; line-height:1.55; max-width:46ch; word-break:keep-all; }
+  .grade-big{
+    display:flex; align-items:center; gap:11px; flex:none;
+    border:1px solid var(--line); border-radius:13px; padding:9px 14px 9px 9px;
+    background:#FBF7EE;
+  }
+  .grade-big .gb-letter{
+    width:42px; height:42px; border-radius:10px; flex:none;
+    display:grid; place-items:center;
+    font-size:19px; font-weight:800; letter-spacing:-0.03em;
+    background:#EFE7D3; color:#7E7361;
+  }
+  .grade-big .gb-label{ font-size:12px; font-weight:800; letter-spacing:-0.01em; line-height:1.3; }
+  .grade-big .gb-sub{ font-size:10.5px; color:var(--muted); font-weight:500; }
+  .grade-big.s{ background:var(--gold-soft); border-color:#E8D6A6; }
+  .grade-big.s .gb-letter{ background:var(--gold-2); color:#FFFDF6; }
+  .grade-big.s .gb-label{ color:var(--gold); }
+  .grade-big.a{ background:var(--green-soft); border-color:#CFE2D5; }
+  .grade-big.a .gb-letter{ background:var(--green-2); color:#fff; }
+  .grade-big.a .gb-label{ color:var(--green); }
+  .grade-big.b{ background:#F4F1E8; border-color:#E2DACA; }
+  .grade-big.b .gb-letter{ background:#7C8478; color:#fff; }
+  .grade-big.b .gb-label{ color:#5D655B; }
+  .grade-big.d{ background:var(--red-soft); border-color:#EBCFC6; }
+  .grade-big.d .gb-letter{ background:#B25742; color:#fff; }
+  .grade-big.d .gb-label{ color:var(--red); }
+  .grade-big.none .gb-letter{ background:#DDD8CB; color:#FFFDF6; }
+
+  .tiles{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:9px; margin-top:16px; }
+  @media (min-width:700px){ .tiles.five{ grid-template-columns:repeat(5, minmax(0,1fr)); } }
+  @media (min-width:460px) and (max-width:699px){ .tiles.five{ grid-template-columns:repeat(3, minmax(0,1fr)); } }
+  @media (max-width:459px){ .tiles.five .tile:last-child{ grid-column:1 / -1; } }
+  @media (min-width:700px){ .tiles.four{ grid-template-columns:repeat(4, minmax(0,1fr)); } }
+  @media (min-width:460px) and (max-width:699px){ .tiles.four{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  .tile{ background:#FFFEFB; border:1px solid var(--line-2); border-radius:11px; padding:11px 12px; min-width:0; }
+  .tile .t-k{ font-size:11px; color:var(--muted); font-weight:500; }
+  .tile .t-v{ font-size:17px; font-weight:800; letter-spacing:-0.035em; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .tile .t-v small{ font-size:11px; font-weight:600; color:var(--muted); margin-left:2px; letter-spacing:0; }
+  .tile .t-s{ font-size:10.5px; color:var(--muted); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tile .t-v.gold{ color:var(--gold); }
+  .tile .t-v.green{ color:var(--green); }
+  .tile .t-v.red{ color:var(--red); }
+
+  .ratio-block{ margin-top:16px; background:#FFFCF5; border:1px solid var(--line-2); border-radius:12px; padding:13px 14px 11px; }
+  .ratio-head{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:9px; }
+  .ratio-head .k{ font-size:12px; font-weight:700; color:var(--ink-2); }
+  .ratio-head .v{ font-size:18px; font-weight:800; letter-spacing:-0.03em; font-variant-numeric:tabular-nums; }
+  .ratio-bar{ position:relative; display:flex; height:9px; border-radius:99px; overflow:hidden; background:var(--line-2); }
+  .ratio-bar .rz{ height:100%; }
+  .ratio-bar .rz.s{ flex:0 0 8.333%; background:#E9D49B; }
+  .ratio-bar .rz.a{ flex:0 0 16.667%; background:#C6DDCB; }
+  .ratio-bar .rz.b{ flex:0 0 41.667%; background:#DED8C9; }
+  .ratio-bar .rz.d{ flex:0 0 33.333%; background:#EFCFC6; }
+  .rmark{
+    position:absolute; top:-3px; bottom:-3px; width:3px; border-radius:3px;
+    background:var(--ink); box-shadow:0 0 0 2px #FFFDF9;
+    transition:left .45s cubic-bezier(.3,.8,.3,1);
+  }
+  .ratio-scale{ position:relative; height:15px; margin-top:5px; font-size:10px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .ratio-scale span{ position:absolute; top:0; transform:translateX(-50%); white-space:nowrap; }
+  .ratio-scale .rs0{ left:0; transform:none; }
+  .ratio-scale .rs1{ left:8.333%; }
+  .ratio-scale .rs2{ left:25%; }
+  .ratio-scale .rs3{ left:66.7%; }
+  .ratio-scale .rs4{ right:0; left:auto; transform:none; }
+  .ratio-note{ font-size:10.5px; color:var(--muted); line-height:1.55; margin-top:2px; }
+  .comp-bar{ position:relative; display:flex; height:9px; border-radius:99px; overflow:hidden; background:var(--line-2); }
+  .comp-bar .cz{ height:100%; flex:1 1 0; }
+  .comp-bar .cz.low{ background:#C6DDCB; }
+  .comp-bar .cz.mid{ background:#E9D49B; }
+  .comp-bar .cz.high{ background:#EFCFC6; }
+  .comp-scale{ position:relative; display:flex; height:15px; margin-top:5px; font-size:10px; color:var(--muted); }
+  .comp-scale span{ flex:1 1 0; text-align:center; }
+  .comp-scale span:first-child{ text-align:left; }
+  .comp-scale span:last-child{ text-align:right; }
+  .no-title-note{
+    display:flex; gap:7px; align-items:flex-start; margin-top:12px;
+    font-size:11.5px; color:#7A6A46; background:#FBF6E9; border:1px solid #EDE0C4;
+    border-radius:10px; padding:9px 11px; line-height:1.55;
+  }
+  .no-title-note b{ color:#6A5622; }
+
+  /* ---------- demand insight ---------- */
+  .insight{
+    margin-top:16px; border:1px solid #DCE6DE; border-radius:13px;
+    background:linear-gradient(180deg,#F7FBF8,#FCFDFB); padding:14px 15px;
+  }
+  .in-head{ display:flex; gap:9px; align-items:flex-start; }
+  .in-ico{ font-size:17px; line-height:1.25; }
+  .in-k{ font-size:10.5px; font-weight:800; letter-spacing:.1em; color:#6B8A78; }
+  .in-type{ font-size:15px; font-weight:800; letter-spacing:-0.02em; margin-top:1px; color:var(--green); }
+  .in-sum{ margin:9px 0 0; font-size:12.5px; line-height:1.7; color:var(--ink-2); word-break:keep-all; }
+  .in-points{ list-style:none; margin:10px 0 0; padding:0; display:grid; gap:5px; }
+  .in-points li{ position:relative; padding-left:13px; font-size:11.5px; color:var(--ink-2); line-height:1.6; word-break:keep-all; }
+  .in-points li::before{ content:""; position:absolute; left:2px; top:7px; width:5px; height:5px; border-radius:50%; background:#A9C6B4; }
+  .in-points b{ font-weight:700; color:var(--ink); }
+  .in-cause{ margin-top:11px; background:#FFFDF5; border:1px solid #EDE0C4; border-radius:10px; padding:10px 12px; }
+  .in-cause-k{ display:block; font-size:10.5px; font-weight:800; color:#8A6414; letter-spacing:.02em; }
+  .in-cause p{ margin:4px 0 0; font-size:11.5px; line-height:1.65; color:#6A5622; word-break:keep-all; }
+  .in-links{ display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; }
+  .in-links .btn{ text-decoration:none; }
+  .in-note{ margin:9px 0 0; font-size:10.5px; color:var(--muted); line-height:1.6; }
+
+  /* ---------- grade badge ---------- */
+  .badge{
+    display:inline-flex; align-items:center; gap:4px; white-space:nowrap;
+    font-size:10.5px; font-weight:800; letter-spacing:-0.01em;
+    padding:3px 8px; border-radius:999px; border:1px solid transparent;
+    line-height:1.4;
+  }
+  .badge.s{ background:var(--gold-soft); color:var(--gold); border-color:#E8D6A6; }
+  .badge.a{ background:var(--green-soft); color:var(--green); border-color:#CFE2D5; }
+  .badge.b{ background:#F3F0E7; color:#5D655B; border-color:#E0D9C9; }
+  .badge.d{ background:var(--red-soft); color:var(--red); border-color:#EBCFC6; }
+  .badge.none{ background:#F1EEE7; color:var(--muted); border-color:#E5DFD2; }
+  .badge .b-dot{ width:5px; height:5px; border-radius:50%; background:currentColor; }
+
+  /* ---------- table controls ---------- */
+  .ctrl-row{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .seg{ display:inline-flex; background:#F4EFE5; border:1px solid var(--line-2); border-radius:10px; padding:3px; gap:2px; }
+  .seg-btn{
+    font-family:inherit; font-size:12px; font-weight:700; letter-spacing:-0.01em;
+    display:inline-flex; align-items:center; gap:5px;
+    background:transparent; border:none; border-radius:7px; cursor:pointer;
+    padding:7px 11px; color:var(--ink-2);
+    transition:background .15s, color .15s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .seg-btn .seg-n{
+    font-size:10px; font-weight:700; font-variant-numeric:tabular-nums;
+    background:#E7E0D0; color:#7C7565; border-radius:99px; padding:0 5px; min-width:16px; text-align:center;
+  }
+  .seg-btn[aria-pressed="true"]{ background:#FFFDF9; color:var(--green); box-shadow:0 1px 2px rgba(29,33,30,.06); }
+  .seg-btn[aria-pressed="true"] .seg-n{ background:var(--green-soft); color:var(--green); }
+  .seg-btn:focus-visible{ outline:3px solid rgba(31,92,70,.2); outline-offset:1px; }
+  .sort-wrap{ display:flex; align-items:center; gap:6px; }
+  .sort-wrap label{ font-size:11.5px; color:var(--muted); }
+  .sort-wrap select{ width:auto; font-size:12px; padding:7px 26px 7px 9px; border-radius:9px; background:#FFFEFB; }
+
+  .table-foot{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-top:13px; padding-top:12px; border-top:1px dashed var(--line); }
+  .table-note{ font-size:11.5px; color:var(--muted); line-height:1.5; }
+
+  /* ---------- keyword table ---------- */
+  .kw-scroll{ margin:0 -4px; }
+  table.kw{ width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  table.kw caption{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  table.kw th{
+    text-align:right; font-size:10.5px; font-weight:700; color:var(--muted);
+    letter-spacing:.01em; padding:0 8px 8px; border-bottom:1px solid var(--line); white-space:nowrap;
+  }
+  table.kw th:first-child{ text-align:left; padding-left:4px; }
+  table.kw td{
+    font-size:12.5px; padding:10px 8px; border-bottom:1px solid var(--line-2); text-align:right; vertical-align:middle;
+  }
+  table.kw tr:last-child td{ border-bottom:none; }
+  table.kw td:first-child{ text-align:left; padding-left:4px; max-width:220px; }
+  .kw-name{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .kw-link{
+    font-size:13px; font-weight:700; color:var(--ink); text-decoration:none;
+    letter-spacing:-0.015em; border-bottom:1px solid transparent; word-break:break-word;
+  }
+  .kw-link:hover{ color:var(--green); border-bottom-color:#C3D6C9; }
+  .kw-seed{ font-size:9.5px; font-weight:800; color:var(--green); background:var(--green-soft); border-radius:4px; padding:1px 4px; }
+  .kw-sub{ font-size:10.5px; color:var(--muted); margin-top:2px; }
+  .num{ font-weight:600; color:var(--ink-2); }
+  .num-strong{ font-weight:800; color:var(--ink); }
+  .ratio-cell{ font-weight:700; }
+  .ratio-cell.gold{ color:var(--gold); }
+  .ratio-cell.green{ color:var(--green); }
+  .ratio-cell.red{ color:var(--red); }
+  tr.is-golden td:first-child{ box-shadow:inset 3px 0 0 #E4C97F; }
+
+  @media (max-width:780px){
+    table.kw, table.kw tbody, table.kw tr, table.kw td{ display:block; width:100%; }
+    table.kw thead{ display:none; }
+    table.kw tr{
+      border:1px solid var(--line-2); border-radius:12px; background:#FFFEFB;
+      padding:10px 12px; margin-bottom:8px;
+    }
+    table.kw tr:last-child{ margin-bottom:0; }
+    table.kw td{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      border:none; padding:3px 0; text-align:right; max-width:none;
+    }
+    table.kw td::before{
+      content:attr(data-label); font-size:11px; font-weight:600; color:var(--muted); text-align:left;
+    }
+    table.kw td:first-child{ display:block; padding:0 0 7px; border-bottom:1px dashed var(--line-2); margin-bottom:6px; }
+    table.kw td:first-child::before{ display:none; }
+    table.kw td:last-child{ padding-bottom:0; }
+    tr.is-golden td:first-child{ box-shadow:none; }
+    tr.is-golden{ border-color:#E4C97F; box-shadow:inset 3px 0 0 #E4C97F; }
+    .kw-link{ font-size:14px; }
+  }
+  .empty-row{ font-size:12.5px; color:var(--muted); text-align:center; padding:22px 10px; }
+
+  /* ---------- title patterns ---------- */
+  .pat-top{ display:flex; flex-wrap:wrap; gap:9px; margin-bottom:14px; }
+  .pat-stat{ background:#FFFCF5; border:1px solid var(--line-2); border-radius:11px; padding:9px 13px; flex:1 1 130px; }
+  .pat-stat .p-k{ font-size:10.5px; color:var(--muted); font-weight:600; }
+  .pat-stat .p-v{ font-size:16px; font-weight:800; letter-spacing:-0.03em; margin-top:1px; font-variant-numeric:tabular-nums; }
+  .pat-stat .p-v small{ font-size:11px; font-weight:600; color:var(--muted); margin-left:2px; }
+  .pat-k{ font-size:11.5px; font-weight:700; color:var(--muted); margin:0 0 8px; letter-spacing:-0.01em; }
+  .chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .chip{
+    display:inline-flex; align-items:center; gap:5px;
+    font-size:11.5px; padding:4px 9px; border-radius:999px;
+    background:#F8F5EE; color:var(--muted); border:1px solid transparent;
+  }
+  .chip.ok{ background:var(--green-soft); color:var(--green); border-color:#CFE2D5; }
+  .chip .c-n{ font-size:10px; font-weight:800; opacity:.75; font-variant-numeric:tabular-nums; }
+
+  ol.title-list{ list-style:none; margin:14px 0 0; padding:14px 0 0; border-top:1px dashed var(--line); display:grid; gap:8px; counter-reset:tt; }
+  ol.title-list li{
+    position:relative; padding-left:26px; font-size:12.5px; line-height:1.55; color:var(--ink-2);
+    display:flex; align-items:baseline; justify-content:space-between; gap:8px;
+  }
+  ol.title-list li::before{
+    counter-increment:tt; content:counter(tt);
+    position:absolute; left:0; top:2px;
+    width:17px; height:17px; border-radius:5px; background:#F1EADA; color:#8A7C5C;
+    font-size:9.5px; font-weight:800; display:grid; place-items:center;
+  }
+  ol.title-list li .t-txt{ flex:1 1 auto; min-width:0; word-break:keep-all; overflow-wrap:anywhere; }
+  ol.title-list li .t-len{ font-size:10.5px; color:var(--muted); white-space:nowrap; flex:none; font-variant-numeric:tabular-nums; }
+
+  /* ---------- side ---------- */
+  .legend{ list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+  .legend li{ display:grid; grid-template-columns:24px minmax(0,1fr); gap:10px; align-items:start; }
+  .legend .lg-letter{
+    width:24px; height:24px; border-radius:7px; display:grid; place-items:center;
+    font-size:11px; font-weight:800; background:#EFE7D3; color:#7E7361;
+  }
+  .legend .s .lg-letter{ background:var(--gold-2); color:#FFFDF6; }
+  .legend .a .lg-letter{ background:var(--green-2); color:#fff; }
+  .legend .b .lg-letter{ background:#7C8478; color:#fff; }
+  .legend .d .lg-letter{ background:#B25742; color:#fff; }
+  .legend .lg-t{ font-size:12.5px; font-weight:700; letter-spacing:-0.01em; }
+  .legend .lg-t span{ font-size:10.5px; font-weight:600; color:var(--muted); margin-left:4px; }
+  .legend .lg-s{ font-size:11px; color:var(--muted); line-height:1.5; }
+  .formula{ font-size:11px; color:#6C6656; background:#F8F4EA; border:1px solid var(--line-2); border-radius:9px; padding:8px 10px; margin:0 0 13px; line-height:1.5; }
+  .formula code{ font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:10.5px; }
+  .side-foot{ font-size:10.5px; color:var(--muted); line-height:1.6; margin:14px 0 0; padding-top:12px; border-top:1px dashed var(--line); }
+
+  .mini-stats{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:7px; text-align:center; }
+  .mini-stats div{ background:#FFFCF5; border:1px solid var(--line-2); border-radius:10px; padding:8px 4px; }
+  .mini-stats b{ display:block; font-size:16px; font-weight:800; letter-spacing:-0.03em; font-variant-numeric:tabular-nums; }
+  .mini-stats span{ font-size:10px; color:var(--muted); }
+  .mini-stats .ms-s b{ color:var(--gold); }
+  .mini-stats .ms-a b{ color:var(--green); }
+  .pick{ margin-top:12px; background:linear-gradient(180deg,#FCF8EE,#FBF6E9); border:1px solid #EADFC6; border-radius:11px; padding:12px 13px; }
+  .pick-k{ font-size:10.5px; font-weight:800; letter-spacing:.04em; color:#8A7647; }
+  .pick-v{ font-size:15px; font-weight:800; letter-spacing:-0.02em; margin-top:3px; word-break:break-word; }
+  .pick-s{ font-size:11px; color:#7A6A46; margin-top:3px; line-height:1.55; }
+  .pick-n{ font-size:10px; color:#A2916F; margin-top:7px; padding-top:7px; border-top:1px dashed #E7DBC0; line-height:1.5; }
+
+  /* ---------- empty state ---------- */
+  .empty{ text-align:center; padding:6px 4px 2px; }
+  .empty .e-ico{ font-size:26px; line-height:1; }
+  .empty .e-t{ font-size:14px; font-weight:800; margin-top:8px; letter-spacing:-0.02em; }
+  .empty .e-s{ font-size:12px; color:var(--muted); margin-top:5px; line-height:1.6; }
+  .empty ul{ list-style:none; margin:14px 0 0; padding:0; display:grid; gap:6px; text-align:left; }
+  .empty li{ position:relative; padding-left:16px; font-size:12px; color:var(--ink-2); line-height:1.55; }
+  .empty li::before{ content:""; position:absolute; left:3px; top:8px; width:5px; height:5px; border-radius:50%; background:#D8CBB0; }
+  .empty li b{ font-weight:700; }
+
+  /* ---------- feedback ---------- */
+  .error-box{
+    display:flex; gap:8px; align-items:flex-start;
+    background:var(--red-soft); border:1px solid #EBCFC6; border-radius:11px;
+    padding:11px 13px; margin-top:12px;
+    font-size:12px; color:#8A3A28; line-height:1.55;
+  }
+  .error-box .e-b{ font-weight:800; }
+  .progress-line{
+    display:flex; align-items:center; gap:8px;
+    font-size:12px; color:#6B7A70; background:var(--green-soft); border:1px solid #CFE2D5;
+    border-radius:11px; padding:10px 13px; margin-top:12px;
+  }
+  .progress-line .spin{
+    width:12px; height:12px; flex:none; border-radius:50%;
+    border:2px solid #B9D0C1; border-top-color:var(--green);
+    animation:spin .8s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  footer.foot{ margin-top:34px; padding-top:20px; border-top:1px solid var(--line); text-align:center; }
+  footer.foot .brand{ font-size:12.5px; font-weight:700; color:var(--ink-2); letter-spacing:0.01em; }
+  footer.foot .brand span{ font-weight:500; color:var(--muted); }
+  footer.foot .privacy{ font-size:11.5px; color:var(--muted); margin-top:6px; line-height:1.6; }
+
+  .toast{
+    position:fixed; left:50%; bottom:24px; transform:translate(-50%, 16px);
+    background:#22271F; color:#F7F4EC; font-size:13px; font-weight:500;
+    padding:11px 18px; border-radius:999px; box-shadow:0 12px 30px -12px rgba(0,0,0,.5);
+    opacity:0; pointer-events:none; transition:opacity .2s, transform .2s;
+    max-width:calc(100vw - 36px); text-align:center; z-index:60;
+  }
+  .toast.show{ opacity:1; transform:translate(-50%, 0); }
+  dialog{
+    border:none; border-radius:14px; padding:20px; width:min(560px, calc(100vw - 32px));
+    background:var(--card); color:var(--ink); box-shadow:0 30px 70px -30px rgba(0,0,0,.5);
+  }
+  dialog::backdrop{ background:rgba(30,34,28,.42); }
+  dialog h2{ margin:0 0 4px; font-size:15.5px; font-weight:800; letter-spacing:-0.02em; }
+  dialog p{ margin:0 0 12px; font-size:12.5px; color:var(--muted); line-height:1.55; }
+  dialog textarea{ min-height:200px; font-size:12px; line-height:1.7; }
+  dialog .d-actions{ display:flex; justify-content:flex-end; gap:8px; margin-top:12px; }
+
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+
+  @media (max-width:600px){
+    .wrap{ padding:22px 14px 46px; }
+    .card{ padding:18px 15px; border-radius:14px; }
+    .seed-name{ font-size:18px; }
+    .grade-big{ padding:7px 12px 7px 7px; }
+    .grade-big .gb-letter{ width:36px; height:36px; font-size:17px; }
+    .tile .t-v{ font-size:16px; }
+    .ctrl-row{ gap:8px; }
+    .seg{ width:100%; }
+    .seg-btn{ flex:1; justify-content:center; }
+    .sort-wrap{ width:100%; justify-content:space-between; }
+    .sort-wrap select{ flex:1; }
+    pre.code{ font-size:10.5px; max-height:230px; }
+    .mini-stats b{ font-size:15px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; animation:none !important; scroll-behavior:auto !important; }
+  }
+
+  /* ---------- shared 2-tab navigation (체크리스트 ⇄ 키워드 분석기) ---------- */
+  .sitebar{
+    position:sticky; top:0; z-index:60;
+    background:rgba(246,242,234,.93);
+    -webkit-backdrop-filter:blur(12px) saturate(1.05);
+    backdrop-filter:blur(12px) saturate(1.05);
+    border-bottom:1px solid var(--line-2);
+  }
+  .sitebar-in{
+    max-width:760px; margin:0 auto; padding:10px 18px;
+    display:flex; flex-wrap:wrap; gap:8px; align-items:stretch;
+  }
+  .tab{
+    flex:1 1 150px;
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    min-height:44px; padding:9px 16px;
+    border:1px solid var(--line); border-radius:999px;
+    background:#FFFDF8; color:var(--ink-2);
+    font-family:inherit; font-size:13.5px; font-weight:700;
+    letter-spacing:-.02em; line-height:1.2;
+    text-decoration:none; white-space:nowrap;
+    transition:background .16s, color .16s, border-color .16s, box-shadow .16s, transform .1s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .tab .tab-ico{
+    font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji','Noto Emoji',sans-serif;
+    font-size:15px; line-height:1;
+  }
+  .tab:hover{ background:var(--green-soft); border-color:#CFE0D5; color:var(--green); }
+  .tab:active{ transform:translateY(1px); }
+  .tab:focus-visible{ outline:2px solid var(--green-2); outline-offset:2px; }
+  .tab[aria-current="page"]{
+    background:var(--green); border-color:var(--green); color:#fff;
+    box-shadow:0 8px 18px -12px rgba(31,92,70,.95), inset 0 1px 0 rgba(255,255,255,.16);
+  }
+  .tab[aria-current="page"]:hover{ background:var(--green-2); border-color:var(--green-2); color:#fff; }
+  @media (max-width:400px){
+    .sitebar-in{ padding:9px 12px; gap:6px; }
+    .tab{ font-size:12.5px; padding:8px 10px; gap:6px; }
+    .tab .tab-ico{ font-size:14px; }
+  }
+  @media (prefers-reduced-motion: reduce){ .tab{ transition:none; } }
+</style>
+</head>
+<body>
+<nav class="sitebar" aria-label="블로그 도구 선택">
+  <div class="sitebar-in">
+    <a class="tab" href="./index.html"><span class="tab-ico" aria-hidden="true">✅</span>발행 전 체크리스트</a>
+    <a class="tab" href="./keyword.html" aria-current="page"><span class="tab-ico" aria-hidden="true">🔍</span>황금키워드 분석기</a>
+  </div>
+</nav>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">Golden Keyword</div>
+    <h1>황금키워드 분석기</h1>
+    <p class="lede">시드 키워드를 넣으면 연관·롱테일 키워드의 월 검색량을 모아, 블로그 문서 수(또는 네이버 공식 경쟁 정도)로 지금 노려볼 만한 키워드만 골라 드려요.</p>
+    <div class="hero-meta">
+      <span class="pill">🧪 <b>체험 모드</b>로 키 없이 바로</span>
+      <span class="pill">🔒 내 API 키는 <b>이 브라우저에만</b></span>
+      <span class="pill">📊 경쟁 비율 = 문서 수 ÷ 월 검색량</span>
+      <span class="pill">🧭 문서 수 없으면 <b>경쟁 정도</b>로 판정</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="col main">
+
+      <!-- 01 시드 키워드 -->
+      <section class="card" aria-labelledby="sec-seed">
+        <div class="sec-head"><span class="sec-no">01</span><h2 class="sec-title" id="sec-seed">시드 키워드</h2></div>
+        <p class="sec-desc">분석할 키워드 하나를 넣으면 네이버가 이어 주는 연관·롱테일 키워드까지 함께 봅니다.</p>
+
+        <div class="mode-switch" role="group" aria-label="분석 모드">
+          <button class="mode-btn" type="button" data-mode="demo" aria-pressed="true">🧪 체험 모드<small>예시 데이터로 바로 확인</small></button>
+          <button class="mode-btn" type="button" data-mode="live" aria-pressed="false">🔌 실전 API 모드<small>내 키로 실제 수치 조회</small></button>
+        </div>
+
+        <div class="field seed-field">
+          <label for="seedInput">시드 키워드 <span class="hint">예: 소노캄 경주 · 김포 아기의자 카페</span></label>
+          <div class="seed-row">
+            <input type="text" id="seedInput" placeholder="검색으로 노리고 싶은 키워드" autocomplete="off" spellcheck="false" enterkeyhint="search">
+            <button class="btn btn-primary" id="analyzeBtn" type="button">분석하기</button>
+          </div>
+          <div class="examples" id="exampleChips">
+            <span class="ex-k">예시 세트</span>
+            <button class="ex-chip" type="button" data-seed="소노캄 경주">소노캄 경주</button>
+            <button class="ex-chip" type="button" data-seed="김포 아기의자 카페">김포 아기의자 카페</button>
+            <button class="ex-chip" type="button" data-seed="인스파이어 크리스마스">인스파이어 크리스마스</button>
+          </div>
+          <div class="notice" id="modeNotice">
+            <span aria-hidden="true">🧪</span>
+            <div><b>체험 모드</b>는 실제 API를 부르지 않고 예시 데이터로 화면을 보여 드려요. 예시 세트에 없는 키워드는 모의 데이터로 채워지니, 실제 수치는 실전 API 모드에서 확인해 주세요.</div>
+          </div>
+        </div>
+
+        <!-- 실전 모드 설정 -->
+        <div class="api-panel" id="apiPanel" hidden>
+          <div class="api-grid">
+            <div class="api-group">
+              <div class="g-k">네이버 검색광고 API <span style="color:var(--red);font-weight:700">*</span></div>
+              <div class="g-s">searchads.naver.com → 도구 → SA API 사용 관리에서 발급</div>
+              <div class="field"><label for="saKey">API 키(Access License)</label><input type="password" id="saKey" autocomplete="off" spellcheck="false" placeholder="Access License 키 값"></div>
+              <div class="field"><label for="saSecret">비밀키(Secret Key)</label><input type="password" id="saSecret" autocomplete="off" spellcheck="false" placeholder="시크릿 키"></div>
+              <div class="field"><label for="customerId">Customer ID <span class="hint">광고주 번호(숫자)</span></label><input type="text" id="customerId" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="예: 1234567"></div>
+            </div>
+            <div class="api-group">
+              <div class="g-k">네이버 오픈API <span style="color:var(--muted);font-weight:600">(선택)</span></div>
+              <div class="g-s">선택: NCP/오픈API 키가 있을 때만 입력하세요. 비워 두면 네이버 검색광고의 공식 경쟁 정도(낮음·중간·높음)로 등급을 매기고, 넣으면 블로그 문서 수·상위 제목까지 붙습니다.</div>
+              <div class="field"><label for="cliId">Client ID <span class="hint">없으면 비워 두세요</span></label><input type="password" id="cliId" autocomplete="off" spellcheck="false" placeholder="Client ID (선택)"></div>
+              <div class="field"><label for="cliSecret">Client Secret <span class="hint">없으면 비워 두세요</span></label><input type="password" id="cliSecret" autocomplete="off" spellcheck="false" placeholder="Client Secret (선택)"></div>
+            </div>
+            <div class="api-group full">
+              <div class="g-k">중계 프록시 주소 <span style="color:var(--red);font-weight:700">*</span></div>
+              <div class="g-s">아래 1단계에서 만든 Cloudflare Worker 주소 (브라우저에서는 네이버 검색광고 API를 직접 부를 수 없어요)</div>
+              <div class="field"><label for="proxyUrl">Worker 주소</label><input type="url" id="proxyUrl" autocomplete="off" spellcheck="false" placeholder="https://my-keyword.xxxx.workers.dev"></div>
+            </div>
+          </div>
+          <div class="api-actions">
+            <button class="btn btn-sm" id="saveKeysBtn" type="button">키 저장</button>
+            <button class="btn btn-sm btn-ghost" id="clearKeysBtn" type="button">저장된 키 삭제</button>
+            <span class="api-state" id="apiState">입력한 값은 이 브라우저(localStorage)에만 저장돼요.</span>
+          </div>
+
+          <details class="guide" id="proxyGuide">
+            <summary>프록시(Cloudflare Worker) 만들기 — 3단계 <span class="g-arrow">▾</span></summary>
+            <div class="guide-body">
+              <ol class="steps">
+                <li><b>Worker 만들기</b> — dash.cloudflare.com 로그인 → Workers &amp; Pages → Create → Worker. 아래 코드를 전부 붙여넣고 <code>Deploy</code>를 누르세요.</li>
+                <li><b>주소 복사</b> — 배포 후 나오는 <code>https://이름.계정.workers.dev</code> 주소를 위 <b>중계 프록시 주소</b> 칸에 붙여넣으세요.</li>
+                <li><b>키 넣고 분석</b> — 검색광고 API 3종과 프록시 주소를 채우고 <b>키 저장</b> → 시드 키워드를 넣고 <b>분석하기</b>. (오픈API 키는 선택) 무료 플랜으로 하루 10만 회까지 충분해요.</li>
+              </ol>
+              <div class="code-head">
+                <span class="c-k">Cloudflare Worker 코드 (파일 1개)</span>
+                <button class="btn btn-sm" id="copyWorkerBtn" type="button">코드 복사</button>
+              </div>
+              <pre class="code"><code id="workerCode"></code></pre>
+              <p class="guide-note">브라우저에서 네이버 검색광고 API를 직접 부르면 보안 서명(CORS) 때문에 막혀요. 이 Worker가 서명을 대신 만들어 주는 역할만 하고, 키를 저장하지는 않습니다. 앱은 분석할 때만 키를 이 프록시 주소로 보내요.<br><b>서명 규칙:</b> <code>X-Signature</code>는 쿼리스트링을 뺀 경로(<code>/keywordstool</code>)로만 만들어야 통과됩니다 — <code>timestamp + ".GET." + "/keywordstool"</code>. 아래 코드와 앱이 같은 규칙을 씁니다.</p>
+            </div>
+          </details>
+        </div>
+
+        <div class="progress-line" id="progressLine" hidden aria-live="polite"><span class="spin" aria-hidden="true"></span><span id="progressText">분석 중…</span></div>
+        <div class="error-box" id="errorBox" hidden role="alert"><span class="e-b">!</span><span id="errorText"></span></div>
+      </section>
+
+      <!-- 빈 상태 -->
+      <section class="card" id="emptyCard" aria-labelledby="sec-empty">
+        <div class="empty">
+          <div class="e-ico" aria-hidden="true">🔍</div>
+          <div class="e-t" id="sec-empty">분석하면 이런 걸 볼 수 있어요</div>
+          <ul>
+            <li><b>핵심 지표</b> — PC·모바일·월 총 검색량 + 블로그 문서 수(없으면 네이버 공식 경쟁 정도)</li>
+            <li><b>연관·롱테일 표</b> — 경쟁 비율과 S~D 등급을 붙여 정렬, 황금키워드만 골라 보기</li>
+            <li><b>상위 10개 제목 패턴</b> — 평균 제목 길이와 자주 쓰인 상황·행동 단어</li>
+            <li><b>추천 키워드 복사</b> — S·A급 키워드를 메모장에 바로 붙여넣기</li>
+          </ul>
+          <p class="e-s" style="margin-top:14px">위 예시 세트를 누르면 바로 결과를 볼 수 있어요.</p>
+        </div>
+      </section>
+
+      <!-- 02 분석 결과 -->
+      <section class="card" id="resultCard" hidden aria-labelledby="sec-result">
+        <div class="sec-head"><span class="sec-no">02</span><h2 class="sec-title" id="sec-result">분석 결과</h2><span class="src-badge" id="srcBadge">예시 데이터</span></div>
+
+        <div class="result-hero">
+          <div style="min-width:0">
+            <div class="seed-name" id="mainKw">—</div>
+            <div class="seed-sub" id="mainVerdict">—</div>
+          </div>
+          <div class="grade-big" id="gradeBig">
+            <span class="gb-letter" id="gbLetter">–</span>
+            <span><span class="gb-label" id="gbLabel">—</span><br><span class="gb-sub" id="gbSub">경쟁 비율 기준</span></span>
+          </div>
+        </div>
+
+        <div class="tiles five" id="tiles">
+          <div class="tile"><div class="t-k">PC 검색량</div><div class="t-v" id="tilePc">0</div><div class="t-s" id="tilePcSub">월간</div></div>
+          <div class="tile"><div class="t-k">모바일 검색량</div><div class="t-v" id="tileMo">0</div><div class="t-s" id="tileMoSub">월간</div></div>
+          <div class="tile"><div class="t-k">월 총 검색량</div><div class="t-v" id="tileTotal">0</div><div class="t-s">PC + 모바일</div></div>
+          <div class="tile" id="tile4"><div class="t-k" id="tile4K">블로그 문서 수</div><div class="t-v" id="tileDocs">0</div><div class="t-s" id="tile4S">네이버 블로그 검색</div></div>
+          <div class="tile" id="tile5"><div class="t-k">경쟁 비율</div><div class="t-v" id="tileRatio">—</div><div class="t-s" id="tileRatioSub">문서 ÷ 검색량</div></div>
+        </div>
+
+        <div class="ratio-block" id="ratioBlock">
+          <div class="ratio-head"><span class="k">경쟁 비율 위치</span><span class="v" id="ratioVal">—</span></div>
+          <div class="ratio-bar" aria-hidden="true">
+            <span class="rz s"></span><span class="rz a"></span><span class="rz b"></span><span class="rz d"></span>
+            <i class="rmark" id="ratioMark" style="left:0"></i>
+          </div>
+          <div class="ratio-scale" aria-hidden="true"><span class="rs0">0</span><span class="rs1">0.5</span><span class="rs2">1.5</span><span class="rs3">4</span><span class="rs4">6+</span></div>
+          <div class="ratio-note">경쟁 비율 = 블로그 문서 수 ÷ 월 총 검색량. 낮을수록 내 글이 상위에 걸릴 여지가 커요.</div>
+        </div>
+
+        <div class="ratio-block" id="compBlock" hidden>
+          <div class="ratio-head"><span class="k">경쟁 정도 (네이버 검색광고 공식 값)</span><span class="v" id="compVal">—</span></div>
+          <div class="comp-bar" aria-hidden="true">
+            <span class="cz low"></span><span class="cz mid"></span><span class="cz high"></span>
+            <i class="rmark" id="compMark" style="left:0"></i>
+          </div>
+          <div class="comp-scale" aria-hidden="true"><span>낮음</span><span>중간</span><span>높음</span></div>
+          <div class="ratio-note">오픈API 키 없이 판정할 때는 네이버 검색광고의 공식 경쟁 정도를 씁니다 — <b>낮음</b>(월 1,000회↑)은 S급, <b>낮음</b>은 A급, <b>중간</b>은 B급, <b>높음</b>은 포화 주의. 오픈API 키를 넣으면 문서 수 기반 경쟁 비율까지 볼 수 있어요.</div>
+        </div>
+
+        <div class="no-title-note" id="noTitleNote" hidden><span aria-hidden="true">🔎</span><div>지금은 <b>오픈API 키가 없어</b> 상위 10개 제목 패턴은 보여 드리지 못해요. 오픈API 키(선택)를 넣으면 문서 수와 제목 패턴까지 함께 나옵니다.</div></div>
+
+        <div class="insight" id="insightBlock" hidden>
+          <div class="in-head">
+            <span class="in-ico" aria-hidden="true">🧭</span>
+            <div>
+              <div class="in-k">검색 수요·원인 인사이트</div>
+              <div class="in-type" id="insightType">—</div>
+            </div>
+          </div>
+          <p class="in-sum" id="insightSummary">—</p>
+          <ul class="in-points" id="insightPoints"></ul>
+          <div class="in-cause" id="insightCause" hidden>
+            <span class="in-cause-k">왜 지금 검색이 몰릴까</span>
+            <p id="insightCauseText"></p>
+          </div>
+          <div class="in-links">
+            <a class="btn btn-sm" id="labLink" href="https://datalab.naver.com/keyword/trendSearch.naver" target="_blank" rel="noopener noreferrer">📈 데이터랩에서 3년 추이 보기</a>
+            <a class="btn btn-sm" id="newsLink" href="https://search.naver.com/search.naver?where=news" target="_blank" rel="noopener noreferrer">📰 뉴스로 급상승 원인 보기</a>
+          </div>
+          <p class="in-note">데이터랩은 주제어를 직접 넣는 화면이라, 버튼을 누르면 이 키워드가 복사돼요. 열린 화면의 주제어 칸에 붙여넣고 기간을 최근 3년(2023~2025)으로 맞추면 계절 추이가 보입니다. 뉴스는 최근 3개월 최신순으로 엽니다.</p>
+        </div>
+      </section>
+
+      <!-- 03 연관 키워드 표 -->
+      <section class="card" id="tableCard" hidden aria-labelledby="sec-table">
+        <div class="sec-head"><span class="sec-no">03</span><h2 class="sec-title" id="sec-table">연관·롱테일 키워드</h2></div>
+        <div class="ctrl-row">
+          <div class="seg" role="group" aria-label="키워드 필터">
+            <button class="seg-btn" type="button" data-filter="all" aria-pressed="true">전체 <span class="seg-n" id="countAll">0</span></button>
+            <button class="seg-btn" type="button" data-filter="gold" aria-pressed="false">황금키워드만 <span class="seg-n" id="countGold">0</span></button>
+          </div>
+          <div class="sort-wrap">
+            <label for="sortSelect">정렬</label>
+            <select id="sortSelect">
+              <option value="volume">총 검색량순</option>
+              <option value="ratio">경쟁률 낮은순</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="kw-scroll">
+          <table class="kw" id="kwTable">
+            <caption>연관 키워드별 검색량·문서 수·경쟁 비율</caption>
+            <thead>
+              <tr id="kwHead">
+                <th scope="col">키워드</th>
+                <th scope="col">PC</th>
+                <th scope="col">모바일</th>
+                <th scope="col">월 총 검색량</th>
+                <th scope="col">블로그 문서</th>
+                <th scope="col">경쟁 비율</th>
+                <th scope="col">등급</th>
+              </tr>
+            </thead>
+            <tbody id="kwBody"></tbody>
+          </table>
+        </div>
+
+        <div class="table-foot">
+          <div class="table-note" id="tableNote">—</div>
+          <button class="btn btn-sm" id="copyKwBtn" type="button">📋 추천 키워드 복사</button>
+        </div>
+      </section>
+
+      <!-- 04 제목 패턴 -->
+      <section class="card" id="titleCard" hidden aria-labelledby="sec-pat">
+        <div class="sec-head"><span class="sec-no">04</span><h2 class="sec-title" id="sec-pat">상위 10개 제목 패턴</h2></div>
+        <p class="sec-desc">네이버 블로그 검색 상위 노출 제목을 모아 길이와 자주 쓰인 단어를 정리했어요. 내 제목에 그대로 참고해 보세요.</p>
+
+        <div class="pat-top">
+          <div class="pat-stat"><div class="p-k">평균 제목 길이</div><div class="p-v"><span id="avgLen">0</span><small>자</small></div></div>
+          <div class="pat-stat"><div class="p-k">분석한 제목</div><div class="p-v"><span id="patCount">0</span><small>개</small></div></div>
+          <div class="pat-stat"><div class="p-k">가장 많이 쓰인 단어</div><div class="p-v" id="topWord" style="font-size:14px">—</div></div>
+        </div>
+
+        <p class="pat-k">자주 쓰인 상황·행동 단어</p>
+        <div class="chips" id="patternChips"></div>
+
+        <ol class="title-list" id="titleList"></ol>
+      </section>
+    </div>
+
+    <div class="col side">
+
+      <section class="card" aria-labelledby="sec-guide">
+        <div class="side-head">
+          <span class="side-k">GUIDE</span>
+          <h2 class="sec-title" id="sec-guide">황금키워드 판정 기준</h2>
+        </div>
+        <p class="formula">경쟁 비율 = <code>블로그 문서 수 ÷ 월 총 검색량</code></p>
+        <ul class="legend">
+          <li class="s"><span class="lg-letter">S</span><div><div class="lg-t">S급 황금 <span>0.5 이하</span></div><div class="lg-s">문서가 검색량의 절반도 안 돼요. 상위 노출을 가장 먼저 노려볼 키워드.</div></div></li>
+          <li class="a"><span class="lg-letter">A</span><div><div class="lg-t">A급 공략 <span>0.5 ~ 1.5</span></div><div class="lg-s">문서와 검색량이 비슷해요. 글 품질로 충분히 이길 수 있어요.</div></div></li>
+          <li class="b"><span class="lg-letter">B</span><div><div class="lg-t">B급 보통 <span>1.5 ~ 4</span></div><div class="lg-s">이미 글이 많은 편. 상위권 진입은 꾸준한 관리가 필요해요.</div></div></li>
+          <li class="d"><span class="lg-letter">D</span><div><div class="lg-t">포화 주의 <span>4 초과</span></div><div class="lg-s">문서가 검색량보다 훨씬 많아요. 롱테일로 쪼개는 편이 좋아요.</div></div></li>
+        </ul>
+
+        <p class="formula">문서 수가 없을 때 — <code>네이버 검색광고 경쟁 정도</code>로 판정</p>
+        <ul class="legend">
+          <li class="s"><span class="lg-letter">S</span><div><div class="lg-t">S급 황금 <span>낮음 · 월 1,000↑</span></div><div class="lg-s">경쟁이 낮은데 월 검색량이 1,000회 이상 — 가장 먼저 노려볼 키워드.</div></div></li>
+          <li class="a"><span class="lg-letter">A</span><div><div class="lg-t">A급 공략 <span>낮음</span></div><div class="lg-s">검색량은 적지만 경쟁이 낮아 롱테일로 쓰기 좋아요.</div></div></li>
+          <li class="b"><span class="lg-letter">B</span><div><div class="lg-t">B급 보통 <span>중간</span></div><div class="lg-s">이미 경쟁이 있는 편 — 제목·내용 차별화가 필요해요.</div></div></li>
+          <li class="d"><span class="lg-letter">D</span><div><div class="lg-t">포화 주의 <span>높음</span></div><div class="lg-s">경쟁이 높아요. 더 좁은 롱테일로 쪼개는 편이 좋아요.</div></div></li>
+        </ul>
+        <p class="side-foot">검색량은 네이버 검색광고의 월간 검색수(PC+모바일)예요. 문서 수는 블로그 검색 결과 수이고, 문서 수는 노출 난이도의 추정치라 순위와 조금 다를 수 있어요. 검색량 100회 미만 키워드는 표본이 작아 등급이 흔들릴 수 있어요. 오픈API 키가 없으면 네이버가 주는 공식 경쟁 정도(낮음·중간·높음)로 판정해요.</p>
+      </section>
+
+      <section class="card" id="summaryCard" hidden aria-labelledby="sec-sum">
+        <div class="side-head">
+          <span class="side-k">SUMMARY</span>
+          <h2 class="sec-title" id="sec-sum">한눈 요약</h2>
+        </div>
+        <div class="mini-stats">
+          <div class="ms-s"><b id="sumS">0</b><span>S급</span></div>
+          <div class="ms-a"><b id="sumA">0</b><span>A급</span></div>
+          <div><b id="sumB">0</b><span>B급</span></div>
+          <div><b id="sumD" style="color:var(--red)">0</b><span>포화</span></div>
+        </div>
+        <div class="pick">
+          <div class="pick-k">가장 먼저 노릴 키워드</div>
+          <div class="pick-v" id="pickKw">—</div>
+          <div class="pick-s" id="pickWhy">—</div>
+          <div class="pick-n">시드와 겹치지 않는 S·A급 중에서 검색량이 크고 경쟁이 낮은 순으로 골랐어요.</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <div class="brand">황금키워드 분석기 <span>· by 여행쪼아</span> <span style="opacity:.6">· v1.0</span></div>
+    <div class="privacy">입력한 키와 시드는 서버에 저장되지 않고 이 브라우저에만 남아요. 실전 모드에서는 분석할 때만 프록시로 키가 전달됩니다.</div>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="copyDialog" aria-labelledby="copyTitle">
+  <h2 id="copyTitle">복사할 내용</h2>
+  <p>브라우저가 자동 복사를 막았어요. 아래 내용을 직접 선택해 복사해 주세요.</p>
+  <textarea id="copyText" readonly></textarea>
+  <div class="d-actions"><button class="btn btn-sm" id="copyClose" type="button">닫기</button></div>
+</dialog>
+
+<script>
+(function(){
+'use strict';
+
+/* =========================================================
+   0. 공통
+   ========================================================= */
+var $ = function(sel, root){ return (root || document).querySelector(sel); };
+var $$ = function(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+var LS_KEY = 'traveljoa.keywordFinder.v1';
+
+var GRADES = {
+  S: { letter:'S', label:'S급 황금', short:'황금', cls:'s', range:'0.5 이하', compRange:'경쟁 낮음 · 월 1,000↑', desc:'문서가 검색량의 절반 이하 — 가장 먼저 노려볼 키워드' },
+  A: { letter:'A', label:'A급 공략', short:'공략', cls:'a', range:'0.5 ~ 1.5', compRange:'경쟁 낮음', desc:'문서와 검색량이 비슷 — 글 품질로 이길 수 있는 구간' },
+  B: { letter:'B', label:'B급 보통', short:'보통', cls:'b', range:'1.5 ~ 4', compRange:'경쟁 중간', desc:'이미 글이 많은 편 — 꾸준한 관리가 필요해요' },
+  D: { letter:'D', label:'포화 주의', short:'포화', cls:'d', range:'4 초과', compRange:'경쟁 높음', desc:'문서가 검색량보다 훨씬 많음 — 롱테일로 쪼개세요' },
+  none: { letter:'–', label:'수요 없음', short:'수요없음', cls:'none', range:'검색량 0', compRange:'검색량 0', desc:'월 검색량이 0이라 경쟁 비율을 낼 수 없어요' },
+  na: { letter:'–', label:'판정 불가', short:'판정불가', cls:'none', range:'경쟁 정도 없음', compRange:'경쟁 정도 없음', desc:'네이버가 경쟁 정도를 주지 않아 등급을 낼 수 없어요' }
+};
+
+/* =========================================================
+   1. 예시 데이터 (체험 모드)
+   ========================================================= */
+var DEMO_SETS = {
+  '소노캄 경주': {
+    label: '숙소·리조트',
+    keywords: [
+      ['소노캄 경주', 2400, 11900, 62000],
+      ['소노캄 경주 패키지', 390, 2100, 4800],
+      ['소노캄 경주 오션뷰', 210, 1600, 1250],
+      ['소노캄 경주 조식', 140, 980, 640],
+      ['소노캄 경주 키즈풀', 90, 720, 210],
+      ['소노캄 경주 물놀이', 120, 1050, 520],
+      ['경주 소노캄 할인', 60, 480, 180],
+      ['소노캄 경주 애견', 30, 260, 95],
+      ['소노캄 경주 근처 맛집', 180, 1900, 7600],
+      ['소노캄 경주 셔틀', 40, 320, 120],
+      ['소노캄 경주 리조트 후기', 110, 860, 2900],
+      ['소노캄 경주 1박2일', 25, 230, 300]
+    ],
+    titles: [
+      '소노캄 경주 오션뷰 아이랑 1박2일 후기 (조식·키즈풀 총정리)',
+      '경주 소노캄 리조트 솔직 후기 — 오션뷰 객실과 조식 뷔페',
+      '소노캄 경주 키즈풀 물놀이 준비물과 이용 시간 정리',
+      '소노캄 경주 패키지 가격 비교, 예약 전에 확인할 5가지',
+      '아이랑 경주 여행: 소노캄 경주 셔틀·주차·근처 맛집',
+      '소노캄 경주 애견동반 객실 후기 (가격·산책로)',
+      '소노캄 경주 1박2일 일정 — 첫날 저녁부터 체크아웃까지',
+      '경주 소노캄 할인 받는 방법 총정리 (회원·제휴카드)',
+      '소노캄 경주 조식 후기 — 아이 먹일 만한 메뉴 위주로',
+      '주말에 다녀온 소노캄 경주, 아쉬웠던 점까지 솔직 리뷰'
+    ]
+  },
+  '김포 아기의자 카페': {
+    label: '맛집·카페',
+    keywords: [
+      ['김포 아기의자 카페', 140, 980, 1350],
+      ['김포 카페 아기의자 있는 곳', 30, 260, 120],
+      ['김포 키즈카페 아기의자', 60, 420, 260],
+      ['김포 아기랑 카페', 110, 1200, 3400],
+      ['김포 유아 카페 추천', 90, 860, 2800],
+      ['김포 카페 기저귀 교환대', 20, 180, 70],
+      ['김포 아기의자 카페 주차', 10, 90, 40],
+      ['고촌 아기의자 카페', 15, 140, 45],
+      ['장기동 아기의자 카페', 10, 110, 38],
+      ['김포 카페 유아 의자', 8, 60, 25],
+      ['김포 아기랑 갈만한 카페', 70, 560, 1900],
+      ['김포 키즈카페 카페 겸', 20, 150, 480]
+    ],
+    titles: [
+      '김포 아기의자 카페 5곳 — 주차·기저귀 교환대까지 정리',
+      '김포 아기랑 갈만한 카페, 아기의자 있는 곳만 골랐어요',
+      '고촌 아기의자 카페 방문 후기 (주차·유아의자 상태)',
+      '장기동 카페 아기의자 있는 곳 — 아이랑 브런치',
+      '김포 키즈카페 겸 카페, 아기의자와 놀이방까지',
+      '김포 카페 기저귀 교환대 있는 곳 정리 (아기랑 외출)',
+      '아기랑 김포 카페 추천 — 조용하고 유아의자 넉넉한 곳',
+      '김포 유아 카페 주말 대기·주차 후기',
+      '김포 아기의자 카페 가격대별로 비교해 봤어요',
+      '비 오는 날 아이랑 김포 카페 — 아기의자·주차 총정리'
+    ]
+  },
+  '인스파이어 크리스마스': {
+    label: '축제·행사',
+    keywords: [
+      ['인스파이어 크리스마스', 320, 2400, 3900],
+      ['인스파이어 크리스마스 트리', 110, 980, 380],
+      ['인스파이어 크리스마스 일정', 60, 520, 210],
+      ['인스파이어 리조트 크리스마스', 40, 380, 150],
+      ['인스파이어 크리스마스 패키지', 90, 760, 640],
+      ['인스파이어 크리스마스 조명', 45, 410, 230],
+      ['인천 인스파이어 크리스마스', 30, 260, 110],
+      ['인스파이어 크리스마스 아이랑', 20, 170, 80],
+      ['인스파이어 크리스마스 가격', 55, 450, 1600],
+      ['인스파이어 크리스마스 후기', 70, 620, 2400],
+      ['인스파이어 오로라 크리스마스', 25, 200, 90],
+      ['인스파이어 크리스마스 포토존', 15, 130, 60]
+    ],
+    titles: [
+      '인스파이어 크리스마스 트리 포토존 위치와 시간 정리',
+      '인스파이어 리조트 크리스마스 일정 — 아이랑 다녀온 후기',
+      '인스파이어 크리스마스 패키지 가격 비교 (조식 포함)',
+      '인천 인스파이어 크리스마스 조명, 주차·셔틀 안내',
+      '인스파이어 오로라 크리스마스 포토존 best 5',
+      '인스파이어 크리스마스 아이랑 가볼만한 곳 총정리',
+      '인스파이어 크리스마스 준비물과 복장 (12월 방문 후기)',
+      '인스파이어 크리스마스 트리 점등식 다녀왔어요',
+      '인스파이어 크리스마스 가격·예약 꿀팁 정리',
+      '인스파이어 크리스마스 솔직 후기 — 붐비는 시간대'
+    ]
+  }
+};
+
+var PATTERN_WORDS = ['아이랑','아기랑','1박2일','당일치기','오션뷰','조식','키즈','물놀이','패키지','할인','가격','주차','후기','총정리','솔직','비교','예약','가볼만한','추천','일정','준비물','꿀팁','리뷰','방문','브런치','대기','위치','셔틀','주말','포토존','조명','트리'];
+
+var MOCK_SUFFIX = ['',' 추천',' 후기',' 가격',' 할인',' 예약',' 주차',' 아이랑',' 1박2일',' 위치',' 총정리',' 비교'];
+
+/* =========================================================
+   2. 프록시 코드 (Cloudflare Worker)
+   ========================================================= */
+var WORKER_CODE = [
+'// 네이버 키워드 중계 프록시 — Cloudflare Workers (무료 플랜)',
+'// 1) dash.cloudflare.com > Workers & Pages > Create > Worker',
+'// 2) 이 코드를 그대로 붙여넣고 Deploy',
+'// 3) 배포 주소(https://xxxx.workers.dev)를 앱의 [중계 프록시 주소]에 입력',
+'const CORS = {',
+'  "Access-Control-Allow-Origin": "*",',
+'  "Access-Control-Allow-Methods": "POST, OPTIONS",',
+'  "Access-Control-Allow-Headers": "content-type",',
+'};',
+'',
+'export default {',
+'  async fetch(request) {',
+'    if (request.method === "OPTIONS") return new Response(null, { headers: CORS });',
+'    if (request.method !== "POST") return reply({ ok: false, error: "POST 요청만 받습니다." }, 405);',
+'',
+'    let body;',
+'    try { body = await request.json(); }',
+'    catch (e) { return reply({ ok: false, error: "JSON 본문이 필요합니다." }, 400); }',
+'',
+'    try {',
+'      if (body.type === "keywordstool") return reply(await keywordstool(body), 200);',
+'      if (body.type === "blog") return reply(await blog(body), 200);',
+'      return reply({ ok: false, error: "알 수 없는 type 입니다." }, 400);',
+'    } catch (err) {',
+'      return reply({ ok: false, error: String(err && err.message ? err.message : err) }, 500);',
+'    }',
+'  },',
+'};',
+'',
+'// 네이버 검색광고 키워드도구',
+'// 중요 1: X-Signature 는 쿼리스트링을 뺀 “경로만” 서명해야 통과됩니다.',
+'//   message = timestamp + ".GET." + "/keywordstool"',
+'//   (쿼리까지 넣으면 403 invalid-signature)',
+'// 중요 2: hintKeywords 에 공백이 있으면 400(11001) — 공백을 모두 제거합니다.',
+'async function keywordstool(b) {',
+'  if (!b.apiKey || !b.secret || !b.customerId) {',
+'    throw new Error("API 키·시크릿·Customer ID가 필요합니다.");',
+'  }',
+'  const hint = (b.keywords || []).map(function (w) {',
+'    return String(w).split(" ").join("").trim();',
+'  }).filter(Boolean).slice(0, 5).join(",");',
+'  if (!hint) throw new Error("keywords가 비어 있습니다.");',
+'',
+'  const signPath = "/keywordstool";',
+'  const query = "?hintKeywords=" + encodeURIComponent(hint) + "&showDetail=1";',
+'  const timestamp = String(Date.now());',
+'  const signature = await hmac(b.secret, timestamp + ".GET." + signPath);',
+'',
+'  const res = await fetch("https://api.searchad.naver.com" + signPath + query, {',
+'    headers: {',
+'      "X-Timestamp": timestamp,',
+'      "X-API-KEY": b.apiKey,',
+'      "X-Customer": String(b.customerId),',
+'      "X-Signature": signature,',
+'    },',
+'  });',
+'  const text = await res.text();',
+'  if (!res.ok) throw new Error("네이버 검색광고 오류 HTTP " + res.status + " · " + text.slice(0, 300));',
+'  return { ok: true, data: JSON.parse(text) };',
+'}',
+'',
+'// 네이버 블로그 검색 (문서 수 + 상위 제목)',
+'async function blog(b) {',
+'  if (!b.clientId || !b.clientSecret) {',
+'    throw new Error("오픈API Client ID·Secret이 필요합니다.");',
+'  }',
+'  const q = String(b.query || "").trim();',
+'  if (!q) throw new Error("query가 비어 있습니다.");',
+'  const display = Math.min(Math.max(parseInt(b.display || "10", 10), 1), 20);',
+'  const sort = b.sort === "date" ? "date" : "sim";',
+'  const url = "https://openapi.naver.com/v1/search/blog.json?query=" +',
+'    encodeURIComponent(q) + "&display=" + display + "&sort=" + sort;',
+'',
+'  const res = await fetch(url, {',
+'    headers: {',
+'      "X-Naver-Client-Id": b.clientId,',
+'      "X-Naver-Client-Secret": b.clientSecret,',
+'    },',
+'  });',
+'  const text = await res.text();',
+'  if (!res.ok) throw new Error("네이버 오픈API 오류 HTTP " + res.status + " · " + text.slice(0, 300));',
+'  const data = JSON.parse(text);',
+'  return {',
+'    ok: true,',
+'    data: {',
+'      total: typeof data.total === "number" ? data.total : parseInt(data.total, 10) || 0,',
+'      items: (data.items || []).map(function (it) {',
+'        return { title: it.title, link: it.link, postdate: it.postdate, bloggername: it.bloggername };',
+'      }),',
+'    },',
+'  };',
+'}',
+'',
+'async function hmac(secret, message) {',
+'  const key = await crypto.subtle.importKey(',
+'    "raw", new TextEncoder().encode(secret),',
+'    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]',
+'  );',
+'  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(message));',
+'  return btoa(String.fromCharCode.apply(null, new Uint8Array(sig)));',
+'}',
+'',
+'function reply(obj, status) {',
+'  return new Response(JSON.stringify(obj), {',
+'    status: status,',
+'    headers: Object.assign({ "Content-Type": "application/json; charset=utf-8" }, CORS),',
+'  });',
+'}'
+].join('\n');
+
+/* =========================================================
+   3. 상태
+   ========================================================= */
+var state = {
+  mode: 'demo',
+  seed: '',
+  filter: 'all',
+  sort: 'volume',
+  loading: false,
+  result: null,
+  api: { saKey:'', saSecret:'', customerId:'', cliId:'', cliSecret:'', proxy:'' }
+};
+
+function loadStored(){
+  try {
+    var raw = localStorage.getItem(LS_KEY);
+    if (!raw) return;
+    var d = JSON.parse(raw);
+    if (d.mode === 'demo' || d.mode === 'live') state.mode = d.mode;
+    if (typeof d.seed === 'string') state.seed = d.seed;
+    if (d.filter === 'all' || d.filter === 'gold') state.filter = d.filter;
+    if (d.sort === 'volume' || d.sort === 'ratio') state.sort = d.sort;
+    if (d.api && typeof d.api === 'object') {
+      ['saKey','saSecret','customerId','cliId','cliSecret','proxy'].forEach(function(k){
+        if (typeof d.api[k] === 'string') state.api[k] = d.api[k];
+      });
+    }
+  } catch (e) { /* 저장값이 깨졌으면 무시 */ }
+}
+
+function saveStored(){
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      mode: state.mode, seed: state.seed, filter: state.filter, sort: state.sort, api: state.api
+    }));
+  } catch (e) { /* 저장 공간 부족 등은 조용히 무시 */ }
+}
+
+/* =========================================================
+   4. 유틸
+   ========================================================= */
+function fmt(n){
+  if (n === null || n === undefined || isNaN(n)) return '–';
+  return Number(n).toLocaleString('ko-KR');
+}
+function ratioText(r){
+  if (r === null || r === undefined || !isFinite(r)) return '–';
+  if (r >= 100) return Math.round(r).toLocaleString('ko-KR');
+  if (r >= 10) return r.toFixed(1);
+  return r.toFixed(2);
+}
+function pctText(part, whole){
+  if (!whole) return '0%';
+  return Math.round(part / whole * 100) + '%';
+}function esc(s){
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function norm(s){
+  return String(s || '').toLowerCase().replace(/\s+/g, '').trim();
+}
+
+/* 네이버 keywordstool 의 hintKeywords 는 공백이 들어가면 400(11001)을 돌려준다.
+   → 시드를 단어별로 쪼개고, 공백을 모두 제거한 형태로 5개까지 만든다. */
+function buildHints(seed){
+  var parts = String(seed || '').trim().split(/\s+/).filter(Boolean);
+  var cand = parts.slice(0, 5);
+  var compact = parts.join('');
+  if (compact && cand.indexOf(compact) === -1) cand.push(compact);
+  ['추천', '후기', '가격', '할인'].forEach(function(sfx){
+    if (cand.length >= 5) return;
+    var w = compact + sfx;
+    if (compact && cand.indexOf(w) === -1) cand.push(w);
+  });
+  var out = [];
+  cand.forEach(function(w){
+    w = String(w).replace(/\s+/g, '');
+    if (!w) return;
+    for (var i = 0; i < out.length; i++) { if (norm(out[i]) === norm(w)) return; }
+    if (out.length < 5) out.push(w);
+  });
+  return out;
+}
+
+/* 시드와 가장 가까운 행을 대표 행으로 고른다 (정확 일치 → 공백 뺀 일치 → 모든 단어 포함). */
+function pickMain(rows, seed){
+  var s = norm(seed);
+  var i;
+  for (i = 0; i < rows.length; i++) { if (norm(rows[i].kw) === s) return rows[i]; }
+  for (i = 0; i < rows.length; i++) { if (norm(rows[i].kw) === s.replace(/\s+/g, '')) return rows[i]; }
+  var toks = String(seed || '').toLowerCase().split(/\s+/).filter(Boolean);
+  if (toks.length > 1) {
+    for (i = 0; i < rows.length; i++) {
+      var k = rows[i].kw.toLowerCase();
+      if (toks.every(function(t){ return k.indexOf(t) !== -1; })) return rows[i];
+    }
+  }
+  return rows[0];
+}
+function decodeEntities(s){
+  return String(s || '')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&apos;/g, "'")
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&');
+}
+function naverBlogUrl(kw){
+  return 'https://search.naver.com/search.naver?where=blog&query=' + encodeURIComponent(kw) + '&sm=tab_jum';
+}
+function hashStr(s){
+  var h = 2166136261;
+  for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function rngFactory(seedNum){
+  var t = seedNum >>> 0;
+  return function(){
+    t += 0x6D2B79F5;
+    var r = Math.imul(t ^ (t >>> 15), 1 | t);
+    r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* =========================================================
+   5. 계산 — 경쟁 비율 / 등급 / 제목 패턴
+   ========================================================= */
+function ratioOf(volume, docs){
+  if (!volume || volume <= 0) return null;
+  return docs / volume;
+}
+
+function gradeOf(volume, docs){
+  var r = ratioOf(volume, docs);
+  if (r === null) return 'none';
+  if (r <= 0.5) return 'S';
+  if (r <= 1.5) return 'A';
+  if (r <= 4) return 'B';
+  return 'D';
+}
+
+/* 검색광고 공식 경쟁 정도(compIdx) 기반 판정 — 오픈API(문서 수) 없이도 동작
+   낮음 + 월 1,000회↑ → S · 낮음 → A · 중간 → B · 높음 → D */
+var COMP_RANK = { '낮음':1, '중간':2, '높음':3 };
+var COMP_LEVEL = { 1:'낮음', 2:'중간', 3:'높음' };
+var COMP_MARK = { 1:16.7, 2:50, 3:83.3 };
+
+function normComp(v){
+  var s = String(v === null || v === undefined ? '' : v).trim();
+  if (!s) return '';
+  if (s.indexOf('낮') !== -1 || /^low$/i.test(s)) return '낮음';
+  if (s.indexOf('중') !== -1 || /^mid/i.test(s)) return '중간';
+  if (s.indexOf('높') !== -1 || /^high$/i.test(s)) return '높음';
+  return '';
+}
+
+function compRank(v){
+  return COMP_RANK[normComp(v)] || 0;
+}
+
+function gradeByComp(total, compIdx){
+  var rank = compRank(compIdx);
+  if (total <= 0) return 'none';
+  if (!rank) return 'na';
+  if (rank === 1) return total >= 1000 ? 'S' : 'A';
+  if (rank === 2) return 'B';
+  return 'D';
+}
+
+function makeCompRow(kw, pc, mo, compIdx){
+  var total = pc + mo;
+  var comp = normComp(compIdx);
+  return { kw: kw, pc: pc, mobile: mo, total: total, docs: null, ratio: null, compIdx: comp, grade: gradeByComp(total, comp) };
+}
+
+function makeRow(kw, pc, mo, docs){
+  var total = pc + mo;
+  var ratio = ratioOf(total, docs);
+  return { kw: kw, pc: pc, mobile: mo, total: total, docs: docs, ratio: ratio, grade: gradeOf(total, docs) };
+}
+
+function analyzeTitles(titles){
+  var list = (titles || []).map(function(t){ return String(t || '').trim(); }).filter(Boolean);
+  var lens = list.map(function(t){ return t.length; });
+  var avg = lens.length ? Math.round(lens.reduce(function(a, b){ return a + b; }, 0) / lens.length) : 0;
+  var words = PATTERN_WORDS.map(function(w){
+    var n = list.filter(function(t){ return t.indexOf(w) !== -1; }).length;
+    return { w: w, n: n };
+  }).filter(function(x){ return x.n >= 2; })
+    .sort(function(a, b){ return b.n - a.n || b.w.length - a.w.length || a.w.localeCompare(b.w); })
+    .slice(0, 8);
+  return { titles: list, count: list.length, avgLength: avg, words: words, topWord: words.length ? words[0].w : '' };
+}
+
+/* =========================================================
+   6. 체험/모의 데이터 만들기
+   ========================================================= */
+function findDemoSet(seed){
+  var n = norm(seed);
+  if (!n) return null;
+  var keys = Object.keys(DEMO_SETS);
+  for (var i = 0; i < keys.length; i++) {
+    var kn = norm(keys[i]);
+    if (kn === n || kn.indexOf(n) !== -1 || n.indexOf(kn) !== -1) {
+      return { key: keys[i], set: DEMO_SETS[keys[i]] };
+    }
+  }
+  return null;
+}
+
+function mockTitles(seed){
+  var clean = String(seed).trim();
+  return [
+    clean + ' 다녀온 솔직 후기 (가격·주차 총정리)',
+    clean + ' 아이랑 1박2일 일정 정리',
+    '주말에 다녀온 ' + clean + ' 솔직 리뷰',
+    clean + ' 예약 전에 꼭 확인할 5가지',
+    clean + ' 할인 받는 방법 정리',
+    clean + ' 주차·위치 한눈에 보기',
+    clean + ' 처음 가면 헷갈리는 것들',
+    clean + ' 총정리 (준비물·일정)',
+    clean + ' 가볼만한 이유 3가지',
+    clean + ' 비교해 보고 고른 이유'
+  ];
+}
+
+function buildMockResult(seed){
+  var rnd = rngFactory(hashStr(norm(seed)));
+  var base = Math.round((700 + rnd() * 2300) / 10) * 10;
+  var rows = MOCK_SUFFIX.map(function(sfx, i){
+    var kw = i === 0 ? seed : seed + sfx;
+    var share = i === 0 ? 1 : 0.02 + rnd() * 0.3;
+    var pcShare = 0.08 + rnd() * 0.22;
+    var total = Math.max(10, Math.round(base * share / 10) * 10);
+    var pc = Math.max(0, Math.round(total * pcShare / 10) * 10);
+    var mo = total - pc;
+    var docs = Math.round(total * (0.18 + rnd() * 4.1));
+    return makeRow(kw, pc, mo, docs);
+  });
+  rows.sort(function(a, b){ return b.total - a.total; });
+  return {
+    seed: seed,
+    source: 'mock',
+    signal: 'docs',
+    note: '예시 세트에 없는 키워드라 모의 데이터로 채웠어요. 실제 수치는 실전 API 모드에서 확인해 주세요.',
+    keywords: rows,
+    titles: mockTitles(seed),
+    main: rows[0]
+  };
+}
+
+function buildDemoResult(seed){
+  var hit = findDemoSet(seed);
+  if (!hit) return buildMockResult(seed);
+  var rows = hit.set.keywords.map(function(k){ return makeRow(k[0], k[1], k[2], k[3]); });
+  var main = null;
+  for (var i = 0; i < rows.length; i++) { if (norm(rows[i].kw) === norm(seed)) { main = rows[i]; break; } }
+  if (!main) { for (i = 0; i < rows.length; i++) { if (norm(rows[i].kw) === norm(hit.key)) { main = rows[i]; break; } } }
+  if (!main) main = rows[0];
+  return {
+    seed: seed,
+    source: 'demo',
+    signal: 'docs',
+    note: '',
+    keywords: rows,
+    titles: hit.set.titles.slice(0, 10),
+    main: main
+  };
+}
+
+/* =========================================================
+   7. 실전 API 호출
+   ========================================================= */
+function apiConfig(){
+  return {
+    saKey: state.api.saKey.trim(),
+    saSecret: state.api.saSecret.trim(),
+    customerId: state.api.customerId.trim(),
+    cliId: state.api.cliId.trim(),
+    cliSecret: state.api.cliSecret.trim(),
+    proxy: state.api.proxy.trim()
+  };
+}
+
+function missingConfig(cfg){
+  var miss = [];
+  if (!cfg.proxy) miss.push('중계 프록시 주소');
+  if (!cfg.saKey) miss.push('검색광고 API 키');
+  if (!cfg.saSecret) miss.push('검색광고 비밀키');
+  if (!cfg.customerId) miss.push('Customer ID');
+  return miss;
+}
+
+// 오픈API(블로그 문서 수)는 선택 — 키가 둘 다 있을 때만 문서 수·경쟁 비율로 판정한다.
+function hasDocsApi(cfg){
+  return !!(cfg && cfg.cliId && cfg.cliSecret);
+}
+
+function explainApiError(err, body, status){
+  var raw = (body && (body.error || body.detail)) ? String(body.error || body.detail) : '';
+  if (status === 401 || /401|인증|signature|Signature/.test(raw)) {
+    return '인증에 실패했어요. 검색광고 API 키·비밀키·Customer ID를 다시 확인해 주세요.' + (raw ? ' (' + raw + ')' : '');
+  }
+  if (status === 403 || /403|권한/.test(raw)) {
+    return '접근이 거부됐어요. 네이버에서 해당 API 사용 권한과 오픈API의 블로그 검색 사용 설정을 확인해 주세요.' + (raw ? ' (' + raw + ')' : '');
+  }
+  if (status === 429 || /429|한도|quota/i.test(raw)) {
+    return '호출 한도를 넘었어요. 잠시 뒤에 다시 시도해 주세요.' + (raw ? ' (' + raw + ')' : '');
+  }
+  return (err && err.message) ? err.message : ('요청에 실패했어요 (HTTP ' + status + ').');
+}
+
+function callProxy(payload){
+  var url = state.api.proxy.trim();
+  if (!url) return Promise.reject(new Error('중계 프록시 주소가 비어 있어요. 아래 프록시 안내에서 Cloudflare Worker 주소를 넣어 주세요.'));
+  return fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }).catch(function(){
+    throw new Error('프록시에 연결하지 못했어요. 주소가 맞는지, Worker가 배포돼 있는지 확인해 주세요 (CORS 설정 포함).');
+  }).then(function(res){
+    return res.text().then(function(text){
+      var body = null;
+      try { body = JSON.parse(text); } catch (e) { body = null; }
+      if (!body) {
+        throw new Error('프록시 응답을 읽을 수 없어요 (HTTP ' + res.status + '). Worker 코드를 다시 배포해 주세요.');
+      }
+      if (!res.ok || body.ok === false) {
+        throw new Error(explainApiError(null, body, res.status));
+      }
+      return body.data || body;
+    });
+  });
+}
+
+function parseKorNum(v){
+  if (typeof v === 'number') return isFinite(v) ? Math.max(0, Math.round(v)) : 0;
+  var m = String(v === null || v === undefined ? '' : v).replace(/[^0-9]/g, '');
+  return m ? parseInt(m, 10) : 0;
+}
+
+var BLOG_CACHE_MS = 12 * 60 * 60 * 1000;
+function readBlogCache(q){
+  try {
+    var raw = localStorage.getItem(LS_KEY + '.blog');
+    if (!raw) return null;
+    var all = JSON.parse(raw);
+    var hit = all[norm(q)];
+    if (!hit || !hit.t || (Date.now() - hit.t) > BLOG_CACHE_MS) return null;
+    return hit.v;
+  } catch (e) { return null; }
+}
+function writeBlogCache(q, v){
+  try {
+    var raw = localStorage.getItem(LS_KEY + '.blog');
+    var all = raw ? JSON.parse(raw) : {};
+    all[norm(q)] = { t: Date.now(), v: v };
+    var keys = Object.keys(all);
+    if (keys.length > 80) { keys.slice(0, keys.length - 80).forEach(function(k){ delete all[k]; }); }
+    localStorage.setItem(LS_KEY + '.blog', JSON.stringify(all));
+  } catch (e) { /* 무시 */ }
+}
+
+function buildLiveResult(seed){
+  var cfg = apiConfig();
+  var miss = missingConfig(cfg);
+  if (miss.length) {
+    var e = new Error('실전 모드에 필요한 값이 비어 있어요: ' + miss.join(', ') + '. 아래 입력란을 채우고 [키 저장]을 눌러 주세요.');
+    e.missing = miss;
+    return Promise.reject(e);
+  }
+
+  var useDocs = hasDocsApi(cfg);
+
+  var hints = buildHints(seed);
+  setProgress('연관 키워드를 불러오는 중…');
+
+  return callProxy({
+    type: 'keywordstool',
+    apiKey: cfg.saKey, secret: cfg.saSecret, customerId: cfg.customerId,
+    keywords: hints
+  }).then(function(data){
+    var list = (data && data.keywordList) ? data.keywordList : (Array.isArray(data) ? data : []);
+    var rows = list.map(function(k){
+      var pc = parseKorNum(k.monthlyPcQcCnt);
+      var mo = parseKorNum(k.monthlyMobileQcCnt);
+      var comp = normComp(k.compIdx);
+      return { kw: String(k.relKeyword || '').trim(), pc: pc, mobile: mo, total: pc + mo,
+               docs: null, ratio: null, compIdx: comp, grade: gradeByComp(pc + mo, comp) };
+    }).filter(function(r){ return r.kw; });
+
+    if (!rows.length) throw new Error('연관 키워드를 찾지 못했어요. 시드를 조금 넓게(예: 지역 + 업종) 바꿔 보세요.');
+
+    // 힌트 단어별로 붙는 넓은 키워드(예: '서울가볼만한곶'·'모텔')를 걸러 시드와 엮인 것만 남긴다.
+    var toks = String(seed).toLowerCase().split(/\s+/).filter(Boolean);
+    if (toks.length) {
+      var relevant = rows.filter(function(r){
+        var k = r.kw.toLowerCase();
+        return toks.some(function(t){ return k.indexOf(t) !== -1; });
+      });
+      if (relevant.length >= 3) rows = relevant;
+    }
+
+    // 검색량순으로 정렬한 뒤, 시드와 가장 가까운 행을 대표로 맨 앞에 둔다.
+    rows.sort(function(a, b){ return b.total - a.total; });
+    var main = pickMain(rows, seed);
+    main.isSeed = true;
+    rows = [main].concat(rows.filter(function(x){ return x !== main; })).slice(0, 15);
+
+    // 오픈API 키가 없을 때: 문서 수 호출 없이 검색광고 경쟁 정도로 이미 등급이 붙어 있다.
+    if (!useDocs) {
+      setProgress('경쟁 정도로 등급을 매기는 중…');
+      return {
+        seed: seed,
+        source: 'live',
+        signal: 'comp',
+        note: '오픈API 키가 없어 네이버 검색광고 공식 경쟁 정도(낮음·중간·높음)로 판정했어요.',
+        keywords: rows,
+        titles: [],
+        main: main
+      };
+    }
+
+    var titles = [];
+    function step(i){
+      if (i >= rows.length) {
+        return Promise.resolve();
+      }
+      var r = rows[i];
+      setProgress('문서 수 확인 중… (' + (i + 1) + '/' + rows.length + ') ' + r.kw);
+      var isMain = i === 0;
+      var cached = readBlogCache(r.kw);
+      var work;
+      if (cached) {
+        work = Promise.resolve(cached);
+      } else {
+        work = callProxy({
+          type: 'blog', clientId: cfg.cliId, clientSecret: cfg.cliSecret,
+          query: r.kw, display: isMain ? 10 : 1, sort: 'sim'
+        }).then(function(d){
+          var v = { total: parseKorNum(d.total), items: (d.items || []).map(function(it){ return decodeEntities(it.title); }) };
+          writeBlogCache(r.kw, v);
+          return v;
+        });
+      }
+      return work.then(function(v){
+        r.docs = v.total;
+        r.ratio = ratioOf(r.total, r.docs);
+        r.grade = gradeOf(r.total, r.docs);
+        if (isMain && v.items && v.items.length) titles = v.items.slice(0, 10);
+        return step(i + 1);
+      });
+    }
+
+    return step(0).then(function(){
+      if (!titles.length) {
+        setProgress('상위 제목을 불러오는 중…');
+        return callProxy({ type:'blog', clientId: cfg.cliId, clientSecret: cfg.cliSecret, query: seed, display: 10, sort: 'sim' })
+          .then(function(d){ titles = (d.items || []).map(function(it){ return decodeEntities(it.title); }); })
+          .catch(function(){ titles = []; });
+      }
+    }).then(function(){
+      return {
+        seed: seed,
+        source: 'live',
+        signal: 'docs',
+        note: '',
+        keywords: rows,
+        titles: titles,
+        main: main
+      };
+    });
+  });
+}
+
+/* =========================================================
+   7-b. 검색 수요·원인 인사이트
+   ========================================================= */
+var INTENT_RULES = [
+  { key:'가격·요금 탐색형',
+    words:['가격','요금','할인','쿠폰','특가','패키지','비용','금액','얼마','프로모션','페이백'],
+    why:'결제 전에 가격과 할인 조건을 비교하려는 검색이에요. “가격·할인·패키지”가 함께 잡히면 예약 직전 비교 수요로 보면 됩니다.' },
+  { key:'아이동반·시설 검증형',
+    words:['아이','아기','유아','키즈','아기의자','기저귀','수유','놀이방','초등','가족'],
+    why:'아이와 가기 전에 시설(아기의자·주차·놀이방·안전)을 확인하려는 실사용 검색이에요. 짧게 여러 번 나눠 검색하는 패턴이 많습니다.' },
+  { key:'시즌·이벤트 집중형',
+    words:['크리스마스','연말','겨울','여름','봄','가을','벚꽃','축제','이벤트','연휴','설날','추석','방학','할로윈','불꽃','트리'],
+    why:'특정 시즌·행사에 검색이 몰리는 유형이에요. 시즌 2~4주 전에 미리 발행해 두면 유리합니다.' },
+  { key:'예약·일정 준비형',
+    words:['예약','일정','체크인','셔틀','주차','위치','운영','시간','휴무','준비물','코스','동선'],
+    why:'방문 전에 준비 정보(주차·셔틀·운영시간)를 확인하려는 검색이에요. 표로 정리해 주면 체류 시간이 늘어납니다.' },
+  { key:'후기·비교 검증형',
+    words:['후기','리뷰','솔직','비교','추천','가볼만한','순위','아쉬운','실패'],
+    why:'이미 다녀온 사람의 경험을 비교하려는 검색이에요. 솔직 후기와 아쉬운 점을 넣으면 신뢰가 올라갑니다.' }
+];
+
+var DEMO_CAUSE = {
+  '소노캄 경주': '11월 말~1월 연말·겨울 성수기에 가족 여행 계획이 몰리면서, 리조트 객실(오션뷰·패키지)과 아이 물놀이(키즈풀)를 함께 비교하는 검색이 늘어요. 경주는 1박2일 근교 여행지라 30~40대 가족이 모바일로 예약 직전 비교하는 흐름입니다.',
+  '김포 아기의자 카페': '6세 이하 아이를 둔 김포·고촌·장기동 부모가 주말 나들이 전에 “아기의자·기저귀 교환대·주차”를 확인하려는 실사용 검색이에요. 멀리 가지 않고 30분~1시간 거리에서 해결하려는 수요라 지역명이 붙은 롱테일이 잘 검색됩니다.',
+  '인스파이어 크리스마스': '11월 말 점등식부터 12월 말까지 크리스마스 트리·조명·포토존 시즌 수요가 집중돼요. 인천공항 근처라 서울·경기에서 당일 나들이로 몰리고, “일정·트리·포토존·주차”를 함께 검색합니다.'
+};
+
+function datalabUrl(kw){
+  return 'https://datalab.naver.com/keyword/trendSearch.naver?q=' + encodeURIComponent(kw);
+}
+function naverNewsUrl(kw){
+  return 'https://search.naver.com/search.naver?where=news&query=' + encodeURIComponent(kw) + '&sort=1&pd=4';
+}
+
+function buildInsight(r){
+  var rows = r.keywords || [];
+  var seed = r.seed || '';
+  var mobile = 0, total = 0;
+  rows.forEach(function(x){ total += x.total || 0; mobile += x.mobile || 0; });
+  var mobPct = total ? Math.round(mobile / total * 100) : 0;
+
+  var best = null;
+  INTENT_RULES.forEach(function(rule){
+    var hits = 0, words = [];
+    rule.words.forEach(function(w){
+      var n = rows.filter(function(x){ return x.kw.indexOf(w) !== -1; }).length;
+      if (n) { words.push({ w:w, n:n }); hits += n; }
+    });
+    if (!hits) return;
+    words.sort(function(a, b){ return b.n - a.n || b.w.length - a.w.length; });
+    if (!best || hits > best.hits || (hits === best.hits && words.length > best.words.length)) {
+      best = { rule: rule, hits: hits, words: words };
+    }
+  });
+
+  var label = best ? best.rule.key : '정보 탐색형';
+  var why = best ? best.rule.why
+    : '특정 의도로 좁혀지지 않는 넓은 정보 탐색형이에요. 연관 키워드에서 가장 자주 붙는 단어를 제목에 넣어 보세요.';
+
+  var gold = rows.filter(function(x){ return x.grade === 'S' || x.grade === 'A'; }).length;
+  var points = [];
+  points.push('모바일 비중 <b>' + mobPct + '%</b> — ' + (mobPct >= 70
+    ? '스마트폰으로 짧게 비교·확인하는 검색이 많아요.'
+    : mobPct >= 55 ? 'PC와 모바일을 함께 쓰는 검색이에요.' : 'PC로 계획을 세우는 검색 비중이 높아요.'));
+
+  if (best) {
+    points.push('함께 잡히는 단어: <b>' + best.words.slice(0, 3).map(function(x){ return esc(x.w) + '(' + x.n + ')'; }).join(' · ') + '</b>');
+  }
+
+  var related = rows.filter(function(x){ return norm(x.kw) !== norm(seed); })
+    .slice().sort(function(a, b){ return b.total - a.total; }).slice(0, 3);
+  if (related.length) {
+    points.push('함께 뜨는 키워드: <b>' + related.map(function(x){ return esc(x.kw); }).join(' · ') + '</b>');
+  }
+
+  // 시드 대비 수요 크기 — 어느 단어를 제목에 앞세울지 판단에 쓴다.
+  var mainRow = r.main || rows[0];
+  if (mainRow && related.length) {
+    var top = related[0];
+    if (top.total > mainRow.total && mainRow.total > 0) {
+      var mult = Math.round(top.total / mainRow.total * 10) / 10;
+      points.push('시드보다 <b>' + esc(top.kw) + '</b> 검색이 ' + mult + '배 많아요 — 이 단어를 제목에 함께 넣으면 유입이 커져요.');
+    } else if (top !== mainRow) {
+      points.push('시드가 연관 키워드 중 검색량 1위 — 대표 키워드로 쓰기 좋아요.');
+    }
+  }
+
+  points.push(r.signal === 'comp'
+    ? '판정은 네이버 검색광고 경쟁 정도 기준 — 연관 ' + rows.length + '개 중 황금(S·A) <b>' + gold + '개</b>'
+    : '판정은 문서 수 대비 경쟁 비율 기준 — 연관 ' + rows.length + '개 중 황금(S·A) <b>' + gold + '개</b>');
+
+  var cause = '';
+  if (r.source === 'demo') {
+    var set = findDemoSet(seed);
+    cause = set ? (DEMO_CAUSE[set.key] || '') : '';
+  }
+  if (!cause && r.source === 'mock') {
+    cause = '모의 데이터라 실제 급상승 원인은 알 수 없어요. 실전 API 모드로 바꾸면 실제 검색량·경쟁 정도가 나오고, 아래 뉴스 버튼으로 원인 기사를 볼 수 있어요.';
+  }
+  if (!cause && r.source === 'live') {
+    var season = [];
+    if (best && best.rule.key === '시즌·이벤트 집중형') {
+      best.words.forEach(function(x){ season.push(x.w); });
+    }
+    cause = (season.length ? '“' + season.slice(0, 3).join('·') + '” 같은 시즌 단어가 섞여 있어 지금 시기의 계절 수요가 반영된 키워드예요. ' : '')
+      + '실제 급상승 원인은 아래 뉴스 버튼으로 확인하고, 데이터랩에서 최근 3년 같은 달 추이를 견줘 보세요.';
+  }
+
+  return { label: label, why: why, points: points, mobPct: mobPct, cause: cause };
+}
+
+function renderInsight(){
+  var r = state.result;
+  var box = byId('insightBlock');
+  if (!r) { box.hidden = true; return; }
+  var ins = buildInsight(r);
+  box.hidden = false;
+  byId('insightType').textContent = ins.label;
+  byId('insightSummary').textContent = ins.why;
+  byId('insightPoints').innerHTML = ins.points.map(function(p){ return '<li>' + p + '</li>'; }).join('');
+  byId('insightCause').hidden = !ins.cause;
+  byId('insightCauseText').textContent = ins.cause;
+  byId('labLink').href = datalabUrl(r.seed);
+  byId('newsLink').href = naverNewsUrl(r.seed);
+}
+
+/* =========================================================
+   8. 렌더
+   ========================================================= */
+function badge(grade){
+  var g = GRADES[grade] || GRADES.none;
+  return '<span class="badge ' + g.cls + '"><i class="b-dot"></i>' + esc(g.label) + '</span>';
+}
+
+function renderResult(){
+  var r = state.result;
+  if (!r) {
+    byId('resultCard').hidden = true;
+    byId('tableCard').hidden = true;
+    byId('titleCard').hidden = true;
+    byId('summaryCard').hidden = true;
+    byId('insightBlock').hidden = true;
+    byId('emptyCard').hidden = false;
+    return;
+  }
+  var compMode = r.signal === 'comp';
+  byId('emptyCard').hidden = true;
+  byId('resultCard').hidden = false;
+  byId('tableCard').hidden = false;
+  byId('titleCard').hidden = compMode;
+  byId('summaryCard').hidden = false;
+
+  var m = r.main || r.keywords[0];
+  var g = GRADES[m.grade] || GRADES.none;
+
+  byId('mainKw').textContent = m.kw;
+  byId('mainVerdict').textContent = verdict(m, compMode);
+  byId('tilePc').textContent = fmt(m.pc);
+  var pcPct = m.total ? Math.round(m.pc / m.total * 100) : 0;
+  byId('tilePcSub').textContent = '전체의 ' + pcPct + '%';
+  byId('tileMo').textContent = fmt(m.mobile);
+  byId('tileMoSub').textContent = '전체의 ' + (m.total ? 100 - pcPct : 0) + '%';
+  byId('tileTotal').textContent = fmt(m.total);
+
+  var tiles = byId('tiles');
+  if (compMode) {
+    tiles.className = 'tiles four';
+    byId('tile5').hidden = true;
+    byId('tile4K').textContent = '경쟁 정도';
+    byId('tileDocs').textContent = m.compIdx || '–';
+    byId('tileDocs').className = 't-v ' + (compRank(m.compIdx) === 1 ? 'green' : compRank(m.compIdx) === 3 ? 'red' : '');
+    byId('tile4S').textContent = '네이버 검색광고 공식 값';
+  } else {
+    tiles.className = 'tiles five';
+    byId('tile5').hidden = false;
+    byId('tile4K').textContent = '블로그 문서 수';
+    byId('tileDocs').textContent = fmt(m.docs);
+    byId('tileDocs').className = 't-v';
+    byId('tile4S').textContent = '네이버 블로그 검색';
+    byId('tileRatio').textContent = ratioText(m.ratio);
+    var ratioEl = byId('tileRatio');
+    ratioEl.className = 't-v ' + (m.grade === 'S' ? 'gold' : m.grade === 'A' ? 'green' : m.grade === 'D' ? 'red' : '');
+    byId('tileRatioSub').textContent = m.grade === 'none' ? '검색량 0' : '검색량의 ' + ratioText(m.ratio) + '배';
+  }
+
+  byId('ratioBlock').hidden = compMode;
+  byId('compBlock').hidden = !compMode;
+  byId('noTitleNote').hidden = !compMode;
+  if (compMode) {
+    byId('compVal').textContent = m.compIdx || '–';
+    byId('compMark').style.left = (COMP_MARK[compRank(m.compIdx)] || 0) + '%';
+  } else {
+    byId('ratioVal').textContent = ratioText(m.ratio);
+    var pct = m.ratio === null ? 0 : Math.min(100, (m.ratio / 6) * 100);
+    byId('ratioMark').style.left = pct + '%';
+  }
+
+  var gradeBox = byId('gradeBig');
+  gradeBox.className = 'grade-big ' + g.cls;
+  byId('gbLetter').textContent = g.letter;
+  byId('gbLabel').textContent = g.label;
+  byId('gbSub').textContent = compMode ? g.compRange : g.range;
+
+  var badges = byId('srcBadge');
+  badges.className = 'src-badge' + (r.source === 'live' ? ' live' : r.source === 'mock' ? ' mock' : '');
+  badges.textContent = r.source === 'live' ? '실전 데이터' : r.source === 'mock' ? '모의 데이터' : '예시 데이터';
+
+  renderSummary();
+  renderTable();
+  renderTitles();
+  renderInsight();
+}
+
+function verdict(m, compMode){
+  if (compMode) {
+    var cv = m.compIdx || '–';
+    if (m.grade === 'none') return '월 검색량이 0이라 등급을 낼 수 없어요. 다른 시드로 넓혀 보세요.';
+    if (m.grade === 'na') return '네이버가 이 키워드의 경쟁 정도를 주지 않아 등급을 낼 수 없어요.';
+    if (m.grade === 'S') return '월 ' + fmt(m.total) + '회 검색 · 경쟁 정도 ‘' + cv + '’ — 검색량 1,000회 이상에 경쟁이 낮아 가장 먼저 노려볼 황금키워드예요.';
+    if (m.grade === 'A') return '월 ' + fmt(m.total) + '회 검색 · 경쟁 정도 ‘' + cv + '’ — 검색량은 적지만 경쟁이 낮아 롱테일로 쓰기 좋아요.';
+    if (m.grade === 'B') return '월 ' + fmt(m.total) + '회 검색 · 경쟁 정도 ‘' + cv + '’ — 이미 경쟁이 있는 편이라 제목과 내용으로 차별화가 필요해요.';
+    return '월 ' + fmt(m.total) + '회 검색 · 경쟁 정도 ‘' + cv + '’ — 포화 키워드예요. 아래 표에서 더 좁은 롱테일을 골라 보세요.';
+  }
+  if (m.grade === 'none') return '월 검색량이 0이라 경쟁 비율을 낼 수 없어요. 다른 시드로 넓혀 보세요.';
+  var rTxt = ratioText(m.ratio);
+  if (m.grade === 'S') return '월 ' + fmt(m.total) + '회 검색에 블로그 문서 ' + fmt(m.docs) + '개 — 문서가 검색량의 ' + rTxt + '배뿐이라 상위 노출을 노려볼 만해요.';
+  if (m.grade === 'A') return '월 ' + fmt(m.total) + '회 검색에 문서 ' + fmt(m.docs) + '개(검색량의 ' + rTxt + '배). 글 품질과 정보량으로 충분히 이길 수 있는 구간이에요.';
+  if (m.grade === 'B') return '월 ' + fmt(m.total) + '회 검색에 문서 ' + fmt(m.docs) + '개(검색량의 ' + rTxt + '배). 이미 글이 많은 편이라 롱테일로 쪼개는 편이 좋아요.';
+  return '월 ' + fmt(m.total) + '회 검색에 문서 ' + fmt(m.docs) + '개(검색량의 ' + rTxt + '배). 포화 키워드예요 — 아래 표에서 더 낮은 경쟁 키워드를 골라 보세요.';
+}
+
+function renderSummary(){
+  var rows = state.result ? state.result.keywords : [];
+  var c = { S:0, A:0, B:0, D:0, none:0 };
+  rows.forEach(function(r){ c[r.grade] = (c[r.grade] || 0) + 1; });
+  byId('sumS').textContent = c.S;
+  byId('sumA').textContent = c.A;
+  byId('sumB').textContent = c.B;
+  byId('sumD').textContent = c.D;
+
+  var cands = rows.filter(function(r){ return r.grade === 'S' || r.grade === 'A'; });
+  var seedName = state.result ? state.result.seed : '';
+  var noSeed = cands.filter(function(r){ return norm(r.kw) !== norm(seedName); });
+  if (noSeed.length) cands = noSeed;
+  var pool = cands.length ? cands : rows.slice();
+  // 기회 점수 = 월 검색량 ÷ (1 + 경쟁 비율) → 수요가 크고 경쟁이 낮은 키워드가 앞으로
+  function opportunity(r){
+    if (!r.total) return 0;
+    return r.total / (1 + (r.ratio || 0));
+  }
+  pool.sort(function(a, b){ return opportunity(b) - opportunity(a); });
+  var best = pool[0];
+  var compMode = state.result && state.result.signal === 'comp';
+  if (best) {
+    byId('pickKw').textContent = best.kw;
+    byId('pickWhy').textContent = compMode
+      ? '월 ' + fmt(best.total) + '회 · 경쟁 정도 ' + (best.compIdx || '–') + ' (' + (GRADES[best.grade] || GRADES.none).label + ')'
+      : '월 ' + fmt(best.total) + '회 · 문서 ' + fmt(best.docs) + '개 · 경쟁 ' + ratioText(best.ratio) + ' (' + (GRADES[best.grade] || GRADES.none).label + ')';
+  } else {
+    byId('pickKw').textContent = '—';
+    byId('pickWhy').textContent = '후보 키워드가 없어요.';
+  }
+
+  var nAll = rows.length;
+  var nGold = rows.filter(function(r){ return r.grade === 'S' || r.grade === 'A'; }).length;
+  byId('countAll').textContent = nAll;
+  byId('countGold').textContent = nGold;
+}
+
+function visibleRows(){
+  var r = state.result;
+  if (!r) return [];
+  var rows = r.keywords.slice();
+  if (state.filter === 'gold') rows = rows.filter(function(x){ return x.grade === 'S' || x.grade === 'A'; });
+  var compMode = r.signal === 'comp';
+  if (state.sort === 'volume') {
+    rows.sort(function(a, b){ return (b.total - a.total) || (a.kw.localeCompare(b.kw)); });
+  } else if (compMode) {
+    rows.sort(function(a, b){
+      var ra = compRank(a.compIdx) || 4, rb = compRank(b.compIdx) || 4;
+      return (ra - rb) || (b.total - a.total) || a.kw.localeCompare(b.kw);
+    });
+  } else {
+    rows.sort(function(a, b){
+      if (a.ratio === null && b.ratio === null) return b.total - a.total;
+      if (a.ratio === null) return 1;
+      if (b.ratio === null) return -1;
+      return (a.ratio - b.ratio) || (b.total - a.total);
+    });
+  }
+  return rows;
+}
+
+var HEAD_DOCS = '<th scope="col">키워드</th><th scope="col">PC</th><th scope="col">모바일</th><th scope="col">월 총 검색량</th><th scope="col">블로그 문서</th><th scope="col">경쟁 비율</th><th scope="col">등급</th>';
+var HEAD_COMP = '<th scope="col">키워드</th><th scope="col">PC</th><th scope="col">모바일</th><th scope="col">월 총 검색량</th><th scope="col">경쟁 정도</th><th scope="col">등급</th>';
+
+function compCls(v){
+  var r = compRank(v);
+  if (r === 1) return 'green';
+  if (r === 3) return 'red';
+  return '';
+}
+
+function renderTable(){
+  var body = byId('kwBody');
+  var rows = visibleRows();
+  var r0 = state.result;
+  var seed = r0 ? r0.seed : '';
+  var compMode = !!(r0 && r0.signal === 'comp');
+
+  if (byId('kwHead')) byId('kwHead').innerHTML = compMode ? HEAD_COMP : HEAD_DOCS;
+  var ratioOpt = byId('sortSelect') ? byId('sortSelect').querySelector('option[value="ratio"]') : null;
+  if (ratioOpt) ratioOpt.textContent = compMode ? '경쟁 낮은순' : '경쟁률 낮은순';
+
+  if (!rows.length) {
+    body.innerHTML = '<tr><td colspan="' + (compMode ? 6 : 7) + '" class="empty-row">S·A급 키워드가 없어요. [전체]로 바꾸면 모든 키워드를 볼 수 있어요.</td></tr>';
+  } else {
+    body.innerHTML = rows.map(function(r){
+      var isSeed = r.isSeed || norm(r.kw) === norm(seed);
+      var golden = r.grade === 'S' || r.grade === 'A';
+      var ratioCls = r.grade === 'S' ? 'gold' : r.grade === 'A' ? 'green' : r.grade === 'D' ? 'red' : '';
+      var midCells = compMode
+        ? '<td data-label="경쟁 정도" class="ratio-cell ' + compCls(r.compIdx) + '">' + esc(r.compIdx || '–') + '</td>'
+        : '<td data-label="블로그 문서" class="num">' + fmt(r.docs) + '</td>' +
+          '<td data-label="경쟁 비율" class="ratio-cell ' + ratioCls + '">' + ratioText(r.ratio) + '</td>';
+      return '<tr class="' + (golden ? 'is-golden' : '') + '">' +
+        '<td data-label="키워드"><div class="kw-name">' +
+          '<a class="kw-link" href="' + esc(naverBlogUrl(r.kw)) + '" target="_blank" rel="noopener noreferrer" title="네이버 블로그에서 검색">' + esc(r.kw) + ' ↗</a>' +
+          (isSeed ? '<span class="kw-seed">시드</span>' : '') +
+        '</div>' +
+        (r.total < 100 ? '<div class="kw-sub">검색량 100회 미만 · 표본 주의</div>' : '') +
+        '</td>' +
+        '<td data-label="PC" class="num">' + fmt(r.pc) + '</td>' +
+        '<td data-label="모바일" class="num">' + fmt(r.mobile) + '</td>' +
+        '<td data-label="월 총 검색량" class="num-strong">' + fmt(r.total) + '</td>' +
+        midCells +
+        '<td data-label="등급">' + badge(r.grade) + '</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  var total = r0 ? r0.keywords.length : 0;
+  var gold = r0 ? r0.keywords.filter(function(x){ return x.grade === 'S' || x.grade === 'A'; }).length : 0;
+  var note = total + '개 중 ' + gold + '개가 황금키워드(S·A)예요. 키워드를 누르면 네이버 블로그 검색으로 이동해요.';
+  if (r0 && r0.note) note += ' ' + r0.note;
+  byId('tableNote').textContent = note;
+}
+
+function renderTitles(){
+  var r = state.result;
+  var pat = analyzeTitles(r ? r.titles : []);
+  byId('avgLen').textContent = pat.avgLength;
+  byId('patCount').textContent = pat.count;
+  byId('topWord').textContent = pat.topWord || '—';
+
+  var chips = byId('patternChips');
+  if (!pat.words.length) {
+    chips.innerHTML = '<span class="chip">반복되는 상황·행동 단어가 적어요</span>';
+  } else {
+    chips.innerHTML = pat.words.map(function(w){
+      return '<span class="chip ok">' + esc(w.w) + ' <span class="c-n">×' + w.n + '</span></span>';
+    }).join('');
+  }
+
+  var list = byId('titleList');
+  if (!pat.titles.length) {
+    list.innerHTML = '<li>제목을 불러오지 못했어요.</li>';
+  } else {
+    list.innerHTML = pat.titles.map(function(t){
+      return '<li><span class="t-txt">' + esc(t) + '</span><span class="t-len">' + t.length + '자</span></li>';
+    }).join('');
+  }
+}
+
+/* =========================================================
+   9. UI 상태
+   ========================================================= */
+function byId(id){ return document.getElementById(id); }
+
+function toast(msg){
+  var t = byId('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._tm);
+  toast._tm = setTimeout(function(){ t.classList.remove('show'); }, 2400);
+}
+
+function setProgress(msg){
+  var box = byId('progressLine');
+  if (msg) { byId('progressText').textContent = msg; box.hidden = false; }
+  else { box.hidden = true; }
+}
+
+function showError(msg){
+  var box = byId('errorBox');
+  if (!msg) { box.hidden = true; byId('errorText').textContent = ''; return; }
+  byId('errorText').textContent = msg;
+  box.hidden = false;
+}
+
+function setLoading(on){
+  state.loading = on;
+  var btn = byId('analyzeBtn');
+  btn.disabled = on;
+  btn.textContent = on ? '분석 중…' : '분석하기';
+}
+
+function applyMode(){
+  $$('.mode-btn').forEach(function(b){
+    b.setAttribute('aria-pressed', b.dataset.mode === state.mode ? 'true' : 'false');
+  });
+  byId('apiPanel').hidden = state.mode !== 'live';
+  var notice = byId('modeNotice');
+  if (state.mode === 'live') {
+    notice.className = 'notice warn';
+    notice.innerHTML = '<span aria-hidden="true">🔌</span><div><b>실전 API 모드</b>는 내 네이버 키로 실제 검색량을 불러와요. 검색광고 키 3개와 중계 프록시만 있으면 되고, 오픈API 키(선택)를 넣으면 블로그 문서 수·상위 제목까지 붙습니다.</div>';
+  } else {
+    notice.className = 'notice';
+    notice.innerHTML = '<span aria-hidden="true">🧪</span><div><b>체험 모드</b>는 실제 API를 부르지 않고 예시 데이터로 화면을 보여 드려요. 예시 세트에 없는 키워드는 모의 데이터로 채워지니, 실제 수치는 실전 API 모드에서 확인해 주세요.</div>';
+  }
+  byId('apiState').textContent = hasAnyKey()
+    ? '키가 이 브라우저에 저장되어 있어요. (입력값은 서버로 전송되지 않아요)'
+    : '입력한 값은 이 브라우저(localStorage)에만 저장돼요.';
+}
+
+function hasAnyKey(){
+  var c = apiConfig();
+  return !!(c.saKey || c.saSecret || c.customerId || c.cliId || c.cliSecret || c.proxy);
+}
+
+/* =========================================================
+   10. 분석 실행
+   ========================================================= */
+function analyze(seedArg){
+  var seed = (seedArg === undefined ? byId('seedInput').value : String(seedArg || '')).trim().replace(/\s+/g, ' ');
+  if (!seed) {
+    showError('시드 키워드를 입력해 주세요. 예: 소노캄 경주');
+    byId('seedInput').focus();
+    return Promise.resolve(null);
+  }
+  if (state.loading) return Promise.resolve(null);
+
+  state.seed = seed;
+  byId('seedInput').value = seed;
+  showError('');
+  setLoading(true);
+  saveStored();
+
+  var work;
+  if (state.mode === 'demo') {
+    work = new Promise(function(resolve, reject){
+      setTimeout(function(){
+        try { resolve(buildDemoResult(seed)); }
+        catch (e) { reject(e); }
+      }, 160);
+    });
+  } else {
+    work = buildLiveResult(seed);
+  }
+
+  return work.then(function(res){
+    state.result = res;
+    state.filter = 'all';
+    syncControls();
+    renderResult();
+    setProgress('');
+    setLoading(false);
+    if (res.source === 'mock') toast('예시 세트가 없어 모의 데이터로 보여 드려요');
+    return res;
+  }).catch(function(err){
+    setProgress('');
+    setLoading(false);
+    showError(err && err.message ? err.message : '분석에 실패했어요.');
+    if (err && err.missing && err.missing.length) {
+      var guide = byId('proxyGuide');
+      if (err.missing.indexOf('중계 프록시 주소') !== -1) guide.open = true;
+    }
+    return null;
+  });
+}
+
+function syncControls(){
+  $$('.seg-btn').forEach(function(b){
+    b.setAttribute('aria-pressed', b.dataset.filter === state.filter ? 'true' : 'false');
+  });
+  byId('sortSelect').value = state.sort;
+}
+
+/* =========================================================
+   11. 복사
+   ========================================================= */
+function buildRecommendText(){
+  var r = state.result;
+  if (!r) return '';
+  var compMode = r.signal === 'comp';
+  var golden = r.keywords.filter(function(x){ return x.grade === 'S' || x.grade === 'A'; });
+  var pool = (golden.length ? golden : r.keywords.slice()).slice();
+  if (compMode) {
+    pool.sort(function(a, b){
+      var ra = compRank(a.compIdx) || 4, rb = compRank(b.compIdx) || 4;
+      return (ra - rb) || (b.total - a.total);
+    });
+  } else {
+    pool.sort(function(a, b){
+      if (a.ratio === null && b.ratio === null) return b.total - a.total;
+      if (a.ratio === null) return 1;
+      if (b.ratio === null) return -1;
+      return a.ratio - b.ratio;
+    });
+  }
+  pool = pool.slice(0, 12);
+
+  var d = new Date();
+  var date = d.getFullYear() + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + ('0' + d.getDate()).slice(-2);
+  var lines = [];
+  lines.push('[황금키워드] ' + r.seed + ' · ' + date);
+  lines.push(compMode
+    ? '경쟁 정도 = 네이버 검색광고 공식 값(낮음 · 중간 · 높음)'
+    : '경쟁 비율 = 블로그 문서 수 ÷ 월 총 검색량 (낮을수록 좋아요)');
+  lines.push('');
+  pool.forEach(function(x, i){
+    lines.push((i + 1) + '. ' + x.kw + (compMode
+      ? ' — 월 ' + fmt(x.total) + '회 / 경쟁 ' + (x.compIdx || '–') + ' (' + (GRADES[x.grade] || GRADES.none).label + ')'
+      : ' — 월 ' + fmt(x.total) + '회 / 문서 ' + fmt(x.docs) + ' / 경쟁 ' + ratioText(x.ratio) + ' (' + (GRADES[x.grade] || GRADES.none).label + ')'));
+  });
+  lines.push('');
+  if (!golden.length) lines.push('* S·A급 키워드가 없어 전체에서 경쟁이 낮은 순으로 담았어요.');
+  if (compMode) lines.push('* 오픈API 키를 넣으면 블로그 문서 수 기반 경쟁 비율까지 볼 수 있어요.');
+  if (r.source === 'demo') lines.push('* 체험 모드 예시 데이터입니다. 실제 수치는 실전 API 모드에서 확인하세요.');
+  if (r.source === 'mock') lines.push('* 모의 데이터입니다. 실제 수치는 실전 API 모드에서 확인하세요.');
+  lines.push(compMode
+    ? '* 검색량: 네이버 검색광고 월간 검색수 / 경쟁 정도: 네이버 검색광고 공식 compIdx'
+    : '* 검색량: 네이버 검색광고 월간 검색수 / 문서 수: 네이버 블로그 검색 결과');
+  lines.push('by 여행쪼아 · 황금키워드 분석기');
+  return lines.join('\n');
+}
+
+function copyText(text, okMsg){
+  function fallback(){
+    var dlg = byId('copyDialog');
+    byId('copyText').value = text;
+    if (typeof dlg.showModal === 'function') dlg.showModal();
+    else dlg.setAttribute('open', '');
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).then(function(){
+      toast(okMsg || '복사했어요');
+      return true;
+    }).catch(function(){ fallback(); return false; });
+  }
+  fallback();
+  return Promise.resolve(false);
+}
+
+/* =========================================================
+   12. 이벤트
+   ========================================================= */
+function bind(){
+  $$('.mode-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      if (state.loading) return;
+      state.mode = b.dataset.mode;
+      applyMode();
+      saveStored();
+    });
+  });
+
+  byId('analyzeBtn').addEventListener('click', function(){ analyze(); });
+  byId('seedInput').addEventListener('keydown', function(e){
+    if (e.key === 'Enter') { e.preventDefault(); analyze(); }
+  });
+
+  $$('.ex-chip').forEach(function(b){
+    b.addEventListener('click', function(){
+      byId('seedInput').value = b.dataset.seed;
+      analyze(b.dataset.seed);
+    });
+  });
+
+  // API 필드 저장
+  var map = { saKey:'saKey', saSecret:'saSecret', customerId:'customerId', cliId:'cliId', cliSecret:'cliSecret', proxyUrl:'proxy' };
+  Object.keys(map).forEach(function(id){
+    var el = byId(id);
+    if (!el) return;
+    el.value = state.api[map[id]] || '';
+    el.addEventListener('input', function(){
+      state.api[map[id]] = el.value;
+      saveStored();
+    });
+    el.addEventListener('change', function(){
+      state.api[map[id]] = el.value;
+      saveStored();
+    });
+  });
+
+  byId('saveKeysBtn').addEventListener('click', function(){
+    saveStored();
+    byId('apiState').textContent = hasAnyKey()
+      ? '키를 이 브라우저에 저장했어요. 다음에 열어도 그대로 남아 있어요.'
+      : '저장할 키가 아직 비어 있어요.';
+    toast('키를 이 브라우저에 저장했어요');
+  });
+
+  byId('clearKeysBtn').addEventListener('click', function(){
+    state.api = { saKey:'', saSecret:'', customerId:'', cliId:'', cliSecret:'', proxy:'' };
+    Object.keys(map).forEach(function(id){ var el = byId(id); if (el) el.value = ''; });
+    saveStored();
+    try { localStorage.removeItem(LS_KEY + '.blog'); } catch (e) {}
+    byId('apiState').textContent = '저장된 키를 지웠어요.';
+    toast('저장된 키를 삭제했어요');
+  });
+
+  byId('copyWorkerBtn').addEventListener('click', function(){
+    copyText(WORKER_CODE, 'Worker 코드를 복사했어요');
+  });
+
+  $$('.seg-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      state.filter = b.dataset.filter;
+      syncControls();
+      renderTable();
+      saveStored();
+    });
+  });
+
+  byId('sortSelect').addEventListener('change', function(e){
+    state.sort = e.target.value === 'ratio' ? 'ratio' : 'volume';
+    renderTable();
+    saveStored();
+  });
+
+  byId('copyKwBtn').addEventListener('click', function(){
+    if (!state.result) { toast('먼저 시드 키워드를 분석해 주세요'); return; }
+    copyText(buildRecommendText(), '추천 키워드를 복사했어요');
+  });
+
+  // 데이터랩 바로가기: 열리는 화면에 붙여넣을 수 있게 검색어를 함께 복사
+  byId('labLink').addEventListener('click', function(){
+    if (!state.result) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(state.result.seed).then(function(){
+        toast('검색어를 복사했어요 — 데이터랩 주제어 칸에 붙여넣으세요');
+      }).catch(function(){ /* 복사가 막히면 그냥 이동 */ });
+    }
+  });
+
+  byId('copyClose').addEventListener('click', function(){
+    var dlg = byId('copyDialog');
+    if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open');
+  });
+
+  // 새로 열 때: 저장된 모드/시드 복원
+  var modeBtn = $('.mode-btn[data-mode="' + state.mode + '"]');
+  if (modeBtn) modeBtn.setAttribute('aria-pressed', 'true');
+}
+
+/* =========================================================
+   13. 초기화
+   ========================================================= */
+function init(){
+  loadStored();
+  byId('workerCode').textContent = WORKER_CODE;
+  bind();
+  applyMode();
+  syncControls();
+  if (state.seed) {
+    byId('seedInput').value = state.seed;
+    if (state.mode === 'demo') {
+      state.result = buildDemoResult(state.seed);
+      renderResult();
+    }
+  }
+  renderTable();
+}
+
+// 테스트에서 쓰는 공개 API
+window.KF = {
+  state: state,
+  GRADES: GRADES,
+  DEMO_SETS: DEMO_SETS,
+  WORKER_CODE: WORKER_CODE,
+  analyze: analyze,
+  analyzeTitles: analyzeTitles,
+  buildDemoResult: buildDemoResult,
+  buildLiveResult: buildLiveResult,
+  buildRecommendText: buildRecommendText,
+  buildMockResult: buildMockResult,
+  buildInsight: buildInsight,
+  renderInsight: renderInsight,
+  datalabUrl: datalabUrl,
+  naverNewsUrl: naverNewsUrl,
+  gradeByComp: gradeByComp,
+  normComp: normComp,
+  buildHints: buildHints,
+  pickMain: pickMain,
+  compRank: compRank,
+  hasDocsApi: hasDocsApi,
+  visibleRows: visibleRows,
+  renderTable: renderTable,
+  renderResult: renderResult,
+  gradeOf: gradeOf,
+  ratioOf: ratioOf,
+  ratioText: ratioText,
+  naverBlogUrl: naverBlogUrl,
+  parseKorNum: parseKorNum,
+  setMode: function(m){ state.mode = m; applyMode(); saveStored(); },
+  apiConfig: apiConfig,
+  missingConfig: missingConfig
+};
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+})();
+</script>
+</body>
+</html>

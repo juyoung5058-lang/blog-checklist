@@ -79,7 +79,7 @@
   .layout{ display:grid; grid-template-columns:minmax(0,1.52fr) minmax(0,1fr); gap:18px; margin-top:22px; align-items:start; }
   .col{ display:grid; gap:18px; min-width:0; }
   @media (min-width:981px){
-    .side{ position:sticky; top:16px; }
+    .side{ position:sticky; top:88px; }
   }
   @media (max-width:980px){
     .layout{ grid-template-columns:minmax(0,1fr); }
@@ -360,9 +360,58 @@
   @media (prefers-reduced-motion: reduce){
     *{ transition:none !important; animation:none !important; }
   }
+
+  /* ---------- shared 2-tab navigation (체크리스트 ⇄ 키워드 분석기) ---------- */
+  .sitebar{
+    position:sticky; top:0; z-index:60;
+    background:rgba(246,242,234,.93);
+    -webkit-backdrop-filter:blur(12px) saturate(1.05);
+    backdrop-filter:blur(12px) saturate(1.05);
+    border-bottom:1px solid var(--line-2);
+  }
+  .sitebar-in{
+    max-width:760px; margin:0 auto; padding:10px 18px;
+    display:flex; flex-wrap:wrap; gap:8px; align-items:stretch;
+  }
+  .tab{
+    flex:1 1 150px;
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    min-height:44px; padding:9px 16px;
+    border:1px solid var(--line); border-radius:999px;
+    background:#FFFDF8; color:var(--ink-2);
+    font-family:inherit; font-size:13.5px; font-weight:700;
+    letter-spacing:-.02em; line-height:1.2;
+    text-decoration:none; white-space:nowrap;
+    transition:background .16s, color .16s, border-color .16s, box-shadow .16s, transform .1s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .tab .tab-ico{
+    font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji','Noto Emoji',sans-serif;
+    font-size:15px; line-height:1;
+  }
+  .tab:hover{ background:var(--green-soft); border-color:#CFE0D5; color:var(--green); }
+  .tab:active{ transform:translateY(1px); }
+  .tab:focus-visible{ outline:2px solid var(--green-2); outline-offset:2px; }
+  .tab[aria-current="page"]{
+    background:var(--green); border-color:var(--green); color:#fff;
+    box-shadow:0 8px 18px -12px rgba(31,92,70,.95), inset 0 1px 0 rgba(255,255,255,.16);
+  }
+  .tab[aria-current="page"]:hover{ background:var(--green-2); border-color:var(--green-2); color:#fff; }
+  @media (max-width:400px){
+    .sitebar-in{ padding:9px 12px; gap:6px; }
+    .tab{ font-size:12.5px; padding:8px 10px; gap:6px; }
+    .tab .tab-ico{ font-size:14px; }
+  }
+  @media (prefers-reduced-motion: reduce){ .tab{ transition:none; } }
 </style>
 </head>
 <body>
+<nav class="sitebar" aria-label="블로그 도구 선택">
+  <div class="sitebar-in">
+    <a class="tab" href="./index.html" aria-current="page"><span class="tab-ico" aria-hidden="true">✅</span>발행 전 체크리스트</a>
+    <a class="tab" href="./keyword.html"><span class="tab-ico" aria-hidden="true">🔍</span>황금키워드 분석기</a>
+  </div>
+</nav>
 <div class="wrap">
 
   <header class="hero">
