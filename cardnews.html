@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1F5C46">
+<meta name="color-scheme" content="light">
+<meta name="description" content="주제만 넣으면 6장 카드뉴스 문구·캡션까지. 사진을 올리고 1080×1350 PNG로 바로 저장하는 무료 카드뉴스 메이커.">
+<meta property="og:title" content="카드뉴스 메이커 · 여행쪼아">
+<meta property="og:description" content="4단계로 카드뉴스 6장 완성 — 전략·스토리보드 자동 생성, 테마 4종, 1080×1350 PNG 저장.">
+<meta property="og:type" content="website">
+<title>카드뉴스 메이커 · 여행쪼아</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden]{ display:none !important; }
+  :root{
+    --paper:#F6F2EA;
+    --paper-2:#FBF8F3;
+    --card:#FFFDF9;
+    --ink:#1D211E;
+    --ink-2:#4B5049;
+    --muted:#8C8B81;
+    --line:#E5DED0;
+    --line-2:#EFE9DD;
+    --green:#1F5C46;
+    --green-2:#2C7A5D;
+    --green-soft:#E7F0E9;
+    --amber:#A9701F;
+    --amber-soft:#F8EFDD;
+    --red:#A6432F;
+    --red-soft:#F8E7E1;
+    --shadow:0 1px 2px rgba(29,33,30,.05), 0 18px 40px -28px rgba(29,33,30,.35);
+    --radius:16px;
+  }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 420px at 15% -10%, #FDFBF6 0%, rgba(253,251,246,0) 70%),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Segoe UI', system-ui, sans-serif;
+    font-size:15px;
+    line-height:1.65;
+    letter-spacing:-0.01em;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:#D9E7DD; }
+  .wrap{ max-width:1180px; margin:0 auto; padding:30px 18px 56px; }
+
+  /* ---------- header ---------- */
+  .hero{ padding-bottom:22px; border-bottom:1px solid var(--line); }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:11px; font-weight:700; letter-spacing:.18em; text-transform:uppercase;
+    color:var(--green);
+  }
+  .eyebrow::before{ content:""; width:22px; height:1px; background:var(--green); display:inline-block; }
+  h1{
+    margin:12px 0 10px;
+    font-size:clamp(25px, 4.4vw, 35px);
+    line-height:1.26;
+    font-weight:800;
+    letter-spacing:-0.035em;
+  }
+  .lede{ margin:0; color:var(--ink-2); font-size:14.5px; max-width:60ch; }
+  .hero-meta{ display:flex; flex-wrap:wrap; gap:7px; margin-top:15px; }
+  .pill{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:12px; font-weight:500; color:var(--ink-2);
+    background:#FFFDF8; border:1px solid var(--line);
+    padding:5px 11px; border-radius:999px;
+  }
+  .pill b{ font-weight:700; color:var(--green); }
+
+  /* ---------- shared 3-tab navigation ---------- */
+  .sitebar{
+    position:sticky; top:0; z-index:60;
+    background:rgba(246,242,234,.93);
+    -webkit-backdrop-filter:blur(12px) saturate(1.05);
+    backdrop-filter:blur(12px) saturate(1.05);
+    border-bottom:1px solid var(--line-2);
+  }
+  .sitebar-in{
+    max-width:1000px; margin:0 auto; padding:10px 18px;
+    display:flex; flex-wrap:wrap; gap:8px; align-items:stretch;
+  }
+  .tab{
+    flex:1 1 120px;
+    display:inline-flex; align-items:center; justify-content:center; gap:7px;
+    min-height:44px; padding:9px 14px;
+    border:1px solid var(--line); border-radius:999px;
+    background:#FFFDF8; color:var(--ink-2);
+    font-family:inherit; font-size:13.5px; font-weight:700;
+    letter-spacing:-.02em; line-height:1.2;
+    text-decoration:none; white-space:nowrap;
+    transition:background .16s, color .16s, border-color .16s, box-shadow .16s, transform .1s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .tab .tab-ico{
+    font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji','Noto Emoji',sans-serif;
+    font-size:15px; line-height:1;
+  }
+  .tab:hover{ background:var(--green-soft); border-color:#CFE0D5; color:var(--green); }
+  .tab:active{ transform:translateY(1px); }
+  .tab:focus-visible{ outline:2px solid var(--green-2); outline-offset:2px; }
+  .tab[aria-current="page"]{
+    background:var(--green); border-color:var(--green); color:#fff;
+    box-shadow:0 8px 18px -12px rgba(31,92,70,.95), inset 0 1px 0 rgba(255,255,255,.16);
+  }
+  .tab[aria-current="page"]:hover{ background:var(--green-2); border-color:var(--green-2); color:#fff; }
+  @media (max-width:400px){
+    .sitebar-in{ padding:9px 12px; gap:5px; }
+    .tab{ font-size:11.5px; padding:7px 7px; gap:4px; flex:1 1 88px; }
+    .tab .tab-ico{ font-size:13px; }
+  }
+  @media (prefers-reduced-motion: reduce){ .tab{ transition:none; } }
+
+  /* ---------- stepper ---------- */
+  .stepper{
+    display:grid; grid-template-columns:repeat(4, minmax(0,1fr));
+    gap:8px; margin:20px 0 16px;
+  }
+  .step-btn{
+    display:flex; align-items:center; gap:9px; text-align:left; cursor:pointer;
+    background:#FFFDF8; border:1px solid var(--line); border-radius:12px;
+    padding:10px 11px; font-family:inherit; color:var(--ink);
+    transition:background .15s, border-color .15s;
+    -webkit-tap-highlight-color:transparent; min-width:0;
+  }
+  .step-btn .n{
+    flex:0 0 24px; width:24px; height:24px; border-radius:50%;
+    display:grid; place-items:center;
+    font-size:12px; font-weight:800; line-height:1;
+    background:var(--line-2); color:var(--muted);
+  }
+  .step-btn b{ display:block; font-size:13px; font-weight:700; letter-spacing:-.02em; }
+  .step-btn span.s{ display:block; font-size:10.5px; color:var(--muted); line-height:1.35; }
+  .step-btn.done .n{ background:#D8E8DE; color:var(--green); }
+  .step-btn[aria-current="step"]{ border-color:var(--green); background:var(--green-soft); }
+  .step-btn[aria-current="step"] .n{ background:var(--green); color:#fff; }
+  .step-btn:hover{ border-color:#CFC6B2; }
+  @media (max-width:700px){
+    .step-btn span.s{ display:none; }
+  }
+  @media (max-width:640px){
+    .stepper{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+    .step-btn b{ font-size:12.5px; white-space:nowrap; }
+  }
+
+  /* ---------- panels & cards ---------- */
+  .panel{ display:none; }
+  .panel.on{ display:block; animation:panelIn .22s ease; }
+  @keyframes panelIn{ from{ opacity:.35; transform:translateY(4px); } to{ opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce){ .panel.on{ animation:none; } }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px; box-shadow:var(--shadow); min-width:0;
+  }
+  .sec-head{ display:flex; align-items:baseline; gap:10px; margin-bottom:6px; flex-wrap:wrap; }
+  .sec-no{ font-size:11px; font-weight:700; letter-spacing:.12em; color:var(--muted); }
+  .sec-title{ font-size:17px; font-weight:800; letter-spacing:-.025em; }
+  .sec-desc{ margin:0 0 16px; color:var(--muted); font-size:13px; }
+  .two{ display:grid; grid-template-columns:minmax(0,1fr) 328px; gap:18px; align-items:start; }
+  @media (max-width:900px){ .two{ grid-template-columns:minmax(0,1fr); } }
+  .stack{ display:grid; gap:18px; }
+
+  /* ---------- mode + chips ---------- */
+  .mode-row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media (max-width:560px){ .mode-row{ grid-template-columns:1fr; } }
+  .mode{
+    position:relative; display:grid; gap:3px; text-align:left; cursor:pointer;
+    background:#FFFEFB; border:1px solid var(--line); border-radius:13px;
+    padding:13px; font-family:inherit; color:var(--ink);
+    transition:border-color .16s, background .16s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .mode .m-ico{ font-size:19px; line-height:1; }
+  .mode b{ font-size:14px; font-weight:700; letter-spacing:-.02em; }
+  .mode span.d{ font-size:11.5px; color:var(--muted); line-height:1.5; }
+  .mode:hover{ border-color:#CFC6B2; }
+  .mode[aria-pressed="true"]{ border-color:var(--green); background:var(--green-soft); box-shadow:inset 0 0 0 1px var(--green); }
+  .mode[aria-pressed="true"] span.d{ color:#5C7A6A; }
+  .mode[aria-pressed="true"]::after{
+    content:"✓"; position:absolute; top:9px; right:10px;
+    width:18px; height:18px; border-radius:50%; background:var(--green); color:#fff;
+    font-size:11px; font-weight:700; display:grid; place-items:center;
+  }
+  .mode:focus-visible{ outline:3px solid rgba(31,92,70,.25); outline-offset:2px; }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:7px; }
+  .chip-btn{
+    font-family:inherit; font-size:12.5px; font-weight:600; cursor:pointer;
+    background:#FFFEFB; border:1px solid var(--line); color:var(--ink-2);
+    padding:7px 12px; border-radius:999px; transition:background .15s, border-color .15s, color .15s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .chip-btn:hover{ border-color:#CFC6B2; }
+  .chip-btn[aria-pressed="true"]{ background:var(--green); border-color:var(--green); color:#fff; }
+  .chip-btn:focus-visible{ outline:3px solid rgba(31,92,70,.22); outline-offset:2px; }
+
+  /* ---------- fields ---------- */
+  .field{ display:grid; gap:7px; }
+  .field + .field{ margin-top:15px; }
+  .field > label{ font-size:13px; font-weight:700; color:var(--ink-2); }
+  .field .hint{ font-size:11.5px; color:var(--muted); font-weight:400; margin-left:6px; }
+  input[type=text], input[type=password], input[type=number], textarea, select{
+    width:100%; font-family:inherit; font-size:15px; color:var(--ink);
+    background:#FFFEFB; border:1px solid var(--line); border-radius:11px;
+    padding:11px 13px; line-height:1.6;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  textarea{ resize:vertical; min-height:92px; line-height:1.75; font-size:14px; }
+  input::placeholder, textarea::placeholder{ color:#B3B0A4; }
+  input:focus, textarea:focus, select:focus{ outline:none; border-color:var(--green); box-shadow:0 0 0 3px rgba(31,92,70,.12); }
+  select{ appearance:none; background-image:linear-gradient(45deg,transparent 50%,#8C8B81 50%),linear-gradient(135deg,#8C8B81 50%,transparent 50%); background-position:calc(100% - 18px) 20px, calc(100% - 13px) 20px; background-size:5px 5px,5px 5px; background-repeat:no-repeat; padding-right:38px; }
+  .input-meta{ display:flex; justify-content:space-between; gap:10px; font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .input-meta .over{ color:var(--red); font-weight:700; }
+  .keybox{ margin-top:14px; border:1px dashed #CFE0D5; background:#F4F9F5; border-radius:13px; padding:14px; }
+  .keybox .row{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; }
+  .keybox .hint{ margin:8px 0 0; font-size:11.5px; color:#5C7A6A; line-height:1.55; }
+  .keybox .hint a{ color:var(--green); font-weight:700; }
+  @media (max-width:480px){ .keybox .row{ grid-template-columns:1fr; } }
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:7px;
+    font-family:inherit; font-size:13.5px; font-weight:700; letter-spacing:-.01em;
+    border-radius:11px; padding:12px 15px; cursor:pointer;
+    border:1px solid var(--line); background:#FFFEFB; color:var(--ink);
+    transition:background .15s, border-color .15s, transform .12s;
+    -webkit-tap-highlight-color:transparent; text-decoration:none;
+  }
+  .btn:hover{ background:#FAF6EE; border-color:#D5CCB8; }
+  .btn:active{ transform:translateY(1px); }
+  .btn:focus-visible{ outline:3px solid rgba(31,92,70,.22); outline-offset:2px; }
+  .btn-primary{ background:var(--green); border-color:var(--green); color:#fff; }
+  .btn-primary:hover{ background:#1A503C; border-color:#1A503C; }
+  .btn-sm{ padding:9px 12px; font-size:12.5px; border-radius:10px; }
+  .btn-tiny{ padding:6px 9px; font-size:11.5px; border-radius:8px; gap:4px; }
+  .btn-ghost{ background:transparent; border-color:transparent; color:var(--muted); }
+  .btn-ghost:hover{ color:var(--ink); background:#F3EEE3; border-color:transparent; }
+  .actions{ display:flex; flex-wrap:wrap; gap:9px; justify-content:space-between; margin-top:18px; }
+  .actions .right{ display:flex; gap:9px; flex-wrap:wrap; }
+
+  /* ---------- samples ---------- */
+  .sample-list{ display:grid; gap:9px; }
+  .sample{
+    display:grid; grid-template-columns:38px minmax(0,1fr); gap:11px; align-items:center;
+    text-align:left; cursor:pointer; font-family:inherit; color:var(--ink);
+    background:#FFFEFB; border:1px solid var(--line); border-radius:12px; padding:11px 12px;
+    transition:border-color .15s, background .15s, transform .12s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .sample:hover{ border-color:#CFC6B2; background:#FFFDF7; }
+  .sample:active{ transform:translateY(1px); }
+  .sample .s-ico{
+    width:38px; height:38px; border-radius:11px; display:grid; place-items:center;
+    background:#F8F3E7; box-shadow:inset 0 0 0 1px rgba(29,33,30,.05); font-size:18px;
+  }
+  .sample b{ display:block; font-size:13.5px; font-weight:700; letter-spacing:-.02em; }
+  .sample span{ display:block; font-size:11.5px; color:var(--muted); line-height:1.45; }
+
+  /* ---------- step 2 strategy ---------- */
+  .strategy{ display:grid; gap:12px; }
+  .st{
+    display:grid; gap:6px; border:1px solid var(--line); border-radius:13px;
+    padding:14px; background:#FFFEFB;
+  }
+  .st .st-top{ display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:800; color:var(--green); }
+  .st .st-top .i{ font-size:14px; }
+  .st .st-top small{ font-weight:500; color:var(--muted); margin-left:auto; font-size:11px; }
+  .st textarea{ min-height:78px; border:none; background:#FBF8F1; font-size:14px; }
+  .st textarea:focus{ box-shadow:none; background:#FFFDF7; }
+
+  /* ---------- step 3 storyboard ---------- */
+  .sb-grid{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:11px; }
+  @media (max-width:860px){ .sb-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  @media (max-width:520px){ .sb-grid{ grid-template-columns:1fr; } }
+  .sb{
+    text-align:left; font-family:inherit; color:var(--ink); cursor:pointer;
+    background:#FFFEFB; border:1px solid var(--line); border-radius:12px; padding:13px;
+    display:grid; gap:5px; transition:border-color .15s, background .15s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .sb:hover{ border-color:#CFC6B2; background:#FFFDF7; }
+  .sb .sb-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .sb .sb-no{ font-size:11px; font-weight:800; color:var(--green); letter-spacing:.06em; font-variant-numeric:tabular-nums; }
+  .sb .sb-kick{ font-size:10.5px; color:var(--muted); letter-spacing:.02em; text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .sb b{ font-size:13.5px; font-weight:700; line-height:1.45; letter-spacing:-.02em; white-space:pre-line; }
+  .sb .sb-meta{ font-size:11px; color:var(--muted); }
+  .sb .sb-meta em{ font-style:normal; color:var(--amber); font-weight:700; }
+  .caption-box{ display:grid; gap:8px; }
+  .caption-box textarea{ min-height:104px; }
+  .tag-row{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; }
+  @media (max-width:520px){ .tag-row{ grid-template-columns:1fr; } }
+
+  /* ---------- step 4 studio ---------- */
+  .toolbar{ display:grid; gap:14px; margin-bottom:16px; }
+  .tb-row{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+  .themes{ display:flex; gap:8px; flex-wrap:wrap; }
+  .sw{
+    display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-family:inherit;
+    background:#FFFEFB; border:1px solid var(--line); border-radius:999px;
+    padding:5px 12px 5px 5px; font-size:12px; font-weight:700; color:var(--ink-2);
+    transition:border-color .15s, box-shadow .15s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .sw .dot{
+    width:28px; height:28px; border-radius:50%; display:block; flex:0 0 28px;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);
+  }
+  .sw:hover{ border-color:#CFC6B2; }
+  .sw[aria-pressed="true"]{ border-color:var(--green); box-shadow:0 0 0 2px rgba(31,92,70,.16); color:var(--green); }
+  .sw:focus-visible{ outline:3px solid rgba(31,92,70,.22); outline-offset:2px; }
+  .tb-right{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .acct{
+    display:inline-flex; align-items:center; gap:2px; background:#FFFEFB;
+    border:1px solid var(--line); border-radius:10px; padding:0 10px; height:38px;
+    font-size:13px; color:var(--muted); font-weight:700;
+  }
+  .acct input{ border:none; background:transparent; padding:0; width:132px; height:34px; font-size:13px; font-weight:700; color:var(--ink); box-shadow:none; }
+  .acct input:focus{ box-shadow:none; }
+
+  .studio{ display:grid; grid-template-columns:minmax(0,1fr) 384px; gap:18px; align-items:start; }
+  @media (max-width:1000px){ .studio{ grid-template-columns:minmax(0,1fr); } }
+  .pv-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(210px,1fr)); gap:12px; }
+  @media (max-width:560px){ .pv-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); gap:9px; } }
+  .pv{
+    background:#0F0E0C; border:1px solid var(--line); border-radius:12px;
+    overflow:hidden; display:grid; transition:box-shadow .15s, border-color .15s;
+  }
+  .pv canvas{ display:block; width:100%; height:auto; background:#0F0E0C; }
+  .pv.sel{ border-color:var(--green); box-shadow:0 0 0 2px rgba(31,92,70,.2); }
+  .pv-bar{ display:flex; align-items:center; gap:6px; padding:6px 8px; background:#FFFDF9; border-top:1px solid var(--line-2); }
+  .pv-bar .no{ font-size:11px; font-weight:800; color:var(--muted); letter-spacing:.04em; margin-right:auto; font-variant-numeric:tabular-nums; }
+  .pv-bar button{ font-family:inherit; font-size:11px; font-weight:700; color:var(--ink-2); background:#F8F5EE; border:1px solid transparent; border-radius:7px; padding:4px 7px; cursor:pointer; }
+  .pv-bar button:hover{ background:var(--green-soft); color:var(--green); }
+
+  .editor{ position:sticky; top:86px; display:grid; gap:12px; }
+  @media (max-width:1000px){ .editor{ position:static; } }
+  .ed-card{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:16px; display:grid; gap:13px; }
+  .ed-head{ display:flex; align-items:center; gap:8px; }
+  .ed-head b{ font-size:14px; font-weight:800; letter-spacing:-.02em; }
+  .ed-head .badge{ margin-left:auto; font-size:10.5px; font-weight:700; color:var(--muted); background:#F6F2E9; border-radius:999px; padding:3px 8px; }
+  .ed-field{ display:grid; gap:5px; }
+  .ed-field > span{ font-size:11.5px; font-weight:700; color:var(--ink-2); }
+  .ed-field textarea{ min-height:60px; font-size:13.5px; }
+  .ed-field input[type=text]{ font-size:13.5px; padding:9px 11px; }
+  .seg{ display:inline-flex; background:#F3EEE3; border-radius:10px; padding:3px; gap:3px; width:100%; }
+  .seg button{
+    flex:1; font-family:inherit; font-size:12px; font-weight:700; color:var(--muted); cursor:pointer;
+    background:transparent; border:none; border-radius:8px; padding:7px 6px; transition:background .15s, color .15s;
+  }
+  .seg button[aria-pressed="true"]{ background:#FFFEFB; color:var(--green); box-shadow:0 1px 2px rgba(0,0,0,.08); }
+  .refine{ display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .refine .btn{ font-size:12px; padding:9px 8px; }
+  .row-edit{ display:grid; grid-template-columns:80px minmax(0,1fr) auto; gap:6px; align-items:start; }
+  .row-edit .r-num{ font-size:12.5px; padding:8px 9px; }
+  .row-edit .r-tx{ display:grid; gap:5px; }
+  .row-edit input, .row-edit textarea{ font-size:12.5px; padding:8px 9px; }
+  .row-edit textarea{ min-height:52px; }
+  .row-edit .del{ border:none; background:#F8F5EE; color:var(--muted); border-radius:8px; width:30px; height:30px; cursor:pointer; font-size:14px; }
+  .row-edit .del:hover{ background:var(--red-soft); color:var(--red); }
+  .rows{ display:grid; gap:8px; }
+  .ed-note{ font-size:11.5px; color:var(--muted); line-height:1.55; }
+  .file-row{ display:flex; flex-wrap:wrap; gap:7px; align-items:center; }
+  .file-row input[type=file]{ display:none; }
+  .file-name{ font-size:11px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:150px; }
+
+  /* ---------- toast / banner ---------- */
+  .toast{
+    position:fixed; left:50%; bottom:24px; transform:translate(-50%, 16px);
+    background:#22271F; color:#F7F4EC; font-size:13px; font-weight:500;
+    padding:11px 18px; border-radius:999px; box-shadow:0 12px 30px -12px rgba(0,0,0,.5);
+    opacity:0; pointer-events:none; transition:opacity .2s, transform .2s;
+    max-width:calc(100vw - 36px); text-align:center; z-index:90;
+  }
+  .toast.on{ opacity:1; transform:translate(-50%,0); }
+  .banner{
+    display:none; align-items:flex-start; gap:9px; margin-top:12px;
+    border-radius:11px; padding:11px 13px; font-size:12.5px; line-height:1.55;
+    background:var(--amber-soft); border:1px solid #EEDDBB; color:#7A5A28;
+  }
+  .banner.on{ display:flex; }
+  .banner.err{ background:var(--red-soft); border-color:#E7CFC7; color:#8A3A26; }
+  .banner.ok{ background:var(--green-soft); border-color:#CFE2D5; color:var(--green); }
+
+  footer.foot{ margin-top:34px; padding-top:20px; border-top:1px solid var(--line); text-align:center; }
+  footer.foot .brand{ font-size:12.5px; font-weight:700; color:var(--ink-2); }
+  footer.foot .brand span{ font-weight:500; color:var(--muted); }
+  footer.foot .privacy{ font-size:11.5px; color:var(--muted); margin-top:6px; }
+</style>
+</head>
+<body>
+<nav class="sitebar" aria-label="블로그 도구 선택">
+  <div class="sitebar-in">
+    <a class="tab" href="./index.html"><span class="tab-ico" aria-hidden="true">📋</span>체크리스트</a>
+    <a class="tab" href="./keyword.html"><span class="tab-ico" aria-hidden="true">🔍</span>황금키워드</a>
+    <a class="tab" href="./cardnews.html" aria-current="page"><span class="tab-ico" aria-hidden="true">🎨</span>카드뉴스</a>
+  </div>
+</nav>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">Card News Studio</div>
+    <h1>카드뉴스 메이커</h1>
+    <p class="lede">주제만 넣으면 <b>전략 · 6장 문구 · 인스타 캡션</b>까지 한 번에. 사진을 올리고 테마만 고르면 <b>1080×1350 PNG</b>로 바로 저장할 수 있어요.</p>
+    <div class="hero-meta">
+      <span class="pill">🔒 API 키는 <b>이 브라우저에만</b> 저장</span>
+      <span class="pill">🖼️ 실제 <b>1080×1350</b> (4:5) PNG</span>
+      <span class="pill">⚡ 로그인·설치 없이 바로</span>
+    </div>
+  </header>
+
+  <div class="stepper" role="group" aria-label="만들기 단계">
+    <button class="step-btn" type="button" data-step="1" aria-current="step">
+      <span class="n">1</span><span><b>입력</b><span class="s">주제 · 핵심 포인트</span></span>
+    </button>
+    <button class="step-btn" type="button" data-step="2">
+      <span class="n">2</span><span><b>전략</b><span class="s">타겟 · 큰 변화 · 욕구</span></span>
+    </button>
+    <button class="step-btn" type="button" data-step="3">
+      <span class="n">3</span><span><b>스토리보드</b><span class="s">6장 문구 · 캡션</span></span>
+    </button>
+    <button class="step-btn" type="button" data-step="4">
+      <span class="n">4</span><span><b>완성 · 편집</b><span class="s">테마 · 사진 · PNG</span></span>
+    </button>
+  </div>
+
+  <!-- ============================ STEP 1 ============================ -->
+  <section class="panel on" id="step1" aria-label="1단계 입력">
+    <div class="two">
+      <div class="card">
+        <div class="sec-head"><span class="sec-no">STEP 1</span><span class="sec-title">무엇으로 만들까요?</span></div>
+        <p class="sec-desc">샘플을 불러오면 바로 4단계 편집까지 체험할 수 있어요. 직접 쓰고 싶으면 아래 칸만 채우면 됩니다.</p>
+
+        <div class="mode-row" role="group" aria-label="제작 방식">
+          <button class="mode" type="button" data-mode="manual" aria-pressed="true">
+            <span class="m-ico" aria-hidden="true">✍️</span>
+            <b>샘플 · 직접 모드</b>
+            <span class="d">API 키 없이 바로. 샘플 원고를 불러오거나 직접 입력해서 4단계에서 다듬어요.</span>
+          </button>
+          <button class="mode" type="button" data-mode="ai" aria-pressed="false">
+            <span class="m-ico" aria-hidden="true">✨</span>
+            <b>Gemini AI 기획</b>
+            <span class="d">무료 Google Gemini 키를 넣으면 전략·6장 문구·캡션을 AI가 먼저 써 줍니다.</span>
+          </button>
+        </div>
+
+        <div class="keybox" id="keyBox" hidden>
+          <div class="field" style="margin:0">
+            <label for="apiKey">Google Gemini API 키 <span class="hint">이 브라우저에만 저장돼요</span></label>
+            <div class="row">
+              <input id="apiKey" type="password" placeholder="AIza…" autocomplete="off" spellcheck="false" aria-describedby="keyHint">
+              <button class="btn btn-sm" type="button" id="keySave">저장</button>
+            </div>
+          </div>
+          <p class="hint" id="keyHint">🔒 키는 <b>localStorage(이 기기)</b>에만 저장되고, 문구를 만들 때 구글 서버로만 전송돼요. 이 페이지 코드에는 키가 들어가지 않아요. · <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">무료 키 발급 ↗</a></p>
+        </div>
+
+        <div class="field" style="margin-top:18px">
+          <label>분야</label>
+          <div class="chips" id="fieldChips" role="group" aria-label="분야">
+            <button class="chip-btn" type="button" data-field="stay" aria-pressed="true">🏨 숙소 · 여행</button>
+            <button class="chip-btn" type="button" data-field="parenting" aria-pressed="false">🧸 육아 · 살림</button>
+            <button class="chip-btn" type="button" data-field="fashion" aria-pressed="false">👗 패션 · 무신사</button>
+            <button class="chip-btn" type="button" data-field="food" aria-pressed="false">🍽️ 맛집 · 체험</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="subjectInput">주제 · 상품명</label>
+          <input id="subjectInput" type="text" placeholder="예) 소노캄 경주" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="subInput">한 줄 소개 <span class="hint">표지 아래 문구 · 줄바꿈 가능</span></label>
+          <textarea id="subInput" rows="2" style="min-height:66px" placeholder="예) 6세 쌍둥이맘의 정보 정리&#10;요금 · 아이 규칙 · 예약 팁"></textarea>
+        </div>
+        <div class="field">
+          <label for="pointsInput">핵심 포인트 <span class="hint">한 줄에 하나 · "제목 | 설명" 도 가능</span></label>
+          <textarea id="pointsInput" rows="5" placeholder="42.5㎡ | 패밀리 · 4인 기준 | 취사 가능, 추가 요금 없이 묵는 타입&#10;만 7세 미만 인원 추가료 0원&#10;아기욕조 · 침대가드 무료 대여"></textarea>
+        </div>
+        <div class="field">
+          <label for="brandInput">상단 라벨 <span class="hint">비우면 분야 이름으로 자동</span></label>
+          <input id="brandInput" type="text" placeholder="예) SONO CALM · GYEONGJU" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="profileInput">프로필 표시 이름</label>
+          <input id="profileInput" type="text" value="by 여행쪼아" autocomplete="off">
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-ghost" type="button" id="clearBtn">입력 비우기</button>
+          <div class="right">
+            <button class="btn btn-primary" type="button" id="makeBtn">전략 만들기 →</button>
+            <button class="btn btn-primary" type="button" id="aiBtn" hidden>✨ AI로 기획하기</button>
+          </div>
+        </div>
+        <div class="banner" id="step1Banner" role="status"></div>
+      </div>
+
+      <div class="stack">
+        <div class="card">
+          <div class="sec-head"><span class="sec-no">SAMPLE</span><span class="sec-title">샘플 원고 불러오기</span></div>
+          <p class="sec-desc">이미 완성된 6장 구성이에요. 불러온 뒤 문구만 바꿔 쓰면 가장 빠릅니다.</p>
+          <div class="sample-list" id="sampleList">
+            <button class="sample" type="button" data-sample="sonokam">
+              <span class="s-ico" aria-hidden="true">🌅</span>
+              <span><b>소노캄 경주 · 숙소</b><span>노을 표지 + 객실·풀앤스파·비교·체크리스트</span></span>
+            </button>
+            <button class="sample" type="button" data-sample="musinsa">
+              <span class="s-ico" aria-hidden="true">🧥</span>
+              <span><b>무신사 코트 · 패션</b><span>겨울 코트 고르는 기준 4가지</span></span>
+            </button>
+            <button class="sample" type="button" data-sample="twin">
+              <span class="s-ico" aria-hidden="true">🧸</span>
+              <span><b>쌍둥이 육아템 · 육아</b><span>둘 키우며 진짜 쓴 살림템</span></span>
+            </button>
+            <button class="sample" type="button" data-sample="cafe">
+              <span class="s-ico" aria-hidden="true">☕</span>
+              <span><b>김포 키즈카페 · 체험</b><span>아이랑 가기 전 확인할 5가지</span></span>
+            </button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-head"><span class="sec-no">TIP</span><span class="sec-title">이렇게 쓰면 빨라요</span></div>
+          <ul style="margin:0; padding-left:18px; font-size:12.5px; color:var(--ink-2); line-height:1.75">
+            <li>사진은 <b>세로 사진</b>이 가장 예쁘게 들어가요.</li>
+            <li>1장은 결론부터, 2~5장은 <b>숫자·조건</b>으로.</li>
+            <li>캡션 120자 안에 <b>제휴 고지</b>를 첫 줄에 넣어 두세요.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ STEP 2 ============================ -->
+  <section class="panel" id="step2" aria-label="2단계 전략">
+    <div class="card">
+      <div class="sec-head"><span class="sec-no">STEP 2</span><span class="sec-title">감성 전략</span></div>
+      <p class="sec-desc">이 세 줄이 6장 문구의 기준이 돼요. AI가 쓴 초안이 마음에 안 들면 그대로 고쳐 쓰세요.</p>
+      <div class="strategy">
+        <div class="st">
+          <div class="st-top"><span class="i" aria-hidden="true">🎯</span>타겟 고객 <small>누가 이 글을 저장할까?</small></div>
+          <textarea id="stTarget" aria-label="타겟 고객" placeholder="예) 아이와 주말 숙소를 찾지만 실패가 두려운 40~50대 부모"></textarea>
+        </div>
+        <div class="st">
+          <div class="st-top"><span class="i" aria-hidden="true">📈</span>상품을 통한 큰 변화 <small>쓰기 전 → 후</small></div>
+          <textarea id="stChange" aria-label="상품을 통한 큰 변화" placeholder="예) 예약 전 30분 확인 → 후회 없는 숙박"></textarea>
+        </div>
+        <div class="st">
+          <div class="st-top"><span class="i" aria-hidden="true">💗</span>심리적 욕구 <small>왜 저장할까?</small></div>
+          <textarea id="stDesire" aria-label="심리적 욕구" placeholder="예) 실패 없이 고르고 싶다 · 아이가 지루해하지 않을까 하는 불안"></textarea>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button" data-goto="1">← 입력</button>
+        <div class="right"><button class="btn btn-primary" type="button" id="toStoryBtn">스토리보드 만들기 →</button></div>
+      </div>
+      <div class="banner" id="step2Banner" role="status"></div>
+    </div>
+  </section>
+
+  <!-- ============================ STEP 3 ============================ -->
+  <section class="panel" id="step3" aria-label="3단계 스토리보드">
+    <div class="card">
+      <div class="sec-head"><span class="sec-no">STEP 3</span><span class="sec-title">6장 스토리보드</span></div>
+      <p class="sec-desc">1장은 3초 후킹 표지, 2~5장은 핵심 정보, 6장은 저장 유도 + 프로필 링크예요. 카드를 누르면 그 장을 바로 편집할 수 있어요.</p>
+      <div class="sb-grid" id="sbGrid"></div>
+      <div class="actions">
+        <button class="btn" type="button" data-goto="2">← 전략</button>
+        <div class="right"><button class="btn btn-primary" type="button" id="toEditBtn">4 완성 · 편집으로 →</button></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="sec-head"><span class="sec-no">CAPTION</span><span class="sec-title">인스타 캡션 · 해시태그</span></div>
+      <p class="sec-desc">캡션은 <b>공백 포함 120자 이내</b>가 읽히기 좋아요. 제휴 고지가 필요하면 첫 줄에 넣어 두세요.</p>
+      <div class="caption-box">
+        <textarea id="captionInput" aria-label="인스타 캡션" placeholder="12월 경주 아이랑 물놀이는 소노캄 경주 풀앤스파. 저장해 두세요 📌"></textarea>
+        <div class="input-meta"><span>공백 포함 <b id="capCount">0</b>자</span><span id="capWarn"></span></div>
+        <div class="tag-row">
+          <input id="tagsInput" type="text" aria-label="해시태그" placeholder="#소노캄경주 #경주아이랑숙소 #경주호캉스 #아이동반숙소 #여행쪼아" autocomplete="off">
+          <button class="btn btn-sm" type="button" id="copyCaption2">캡션 복사</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ STEP 4 ============================ -->
+  <section class="panel" id="step4" aria-label="4단계 완성 및 편집">
+    <div class="card toolbar">
+      <div class="tb-row">
+        <div>
+          <div style="font-size:12px; font-weight:800; color:var(--ink-2); margin-bottom:7px">🎨 색상 테마</div>
+          <div class="themes" id="themeRow" role="group" aria-label="색상 테마">
+            <button class="sw" type="button" data-theme="editorial" aria-pressed="true">
+              <span class="dot" style="background:conic-gradient(from 210deg,#E9B368,#0F0E0C 55%,#2A241C)" aria-hidden="true"></span>에디토리얼
+            </button>
+            <button class="sw" type="button" data-theme="cream" aria-pressed="false">
+              <span class="dot" style="background:conic-gradient(from 210deg,#B98548,#F7F1E7 55%,#E8D9C2)" aria-hidden="true"></span>크림
+            </button>
+            <button class="sw" type="button" data-theme="white" aria-pressed="false">
+              <span class="dot" style="background:conic-gradient(from 210deg,#2F6BFF,#FFFFFF 55%,#E9EDF5)" aria-hidden="true"></span>모던 화이트
+            </button>
+            <button class="sw" type="button" data-theme="terra" aria-pressed="false">
+              <span class="dot" style="background:conic-gradient(from 210deg,#C2643C,#F6EAE0 55%,#E3C3AE)" aria-hidden="true"></span>테라코타
+            </button>
+          </div>
+        </div>
+        <div class="tb-right">
+          <label class="acct" for="acctInput">@<input id="acctInput" type="text" value="jjoa.stay" aria-label="인스타 계정명" autocomplete="off" spellcheck="false"></label>
+          <button class="btn btn-tiny" type="button" data-acct="jjoa.stay">@jjoa.stay</button>
+          <button class="btn btn-tiny" type="button" data-acct="sweetgirl5058">@sweetgirl5058</button>
+          <button class="btn btn-sm" type="button" id="copyCaptionBtn">📋 캡션 복사</button>
+          <button class="btn btn-sm btn-primary" type="button" id="dlAllBtn">⬇️ 전체 다운로드</button>
+        </div>
+      </div>
+      <div class="banner" id="step4Banner" role="status"></div>
+    </div>
+
+    <div class="studio">
+      <div class="pv-grid" id="pvGrid"></div>
+      <aside class="editor" id="editor" aria-live="polite"></aside>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="brand">카드뉴스 메이커 <span>· by 여행쪼아</span></div>
+    <div class="privacy">원고와 사진은 브라우저 안에서만 처리돼요 · Gemini 키는 이 기기에만 저장됩니다</div>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  'use strict';
+
+  /* =========================================================
+     상수 · 테마
+     ========================================================= */
+  var W = 1080, H = 1350;
+  var M = 84, M_COVER = 72;
+
+  var THEMES = {
+    editorial: {
+      key:'editorial', name:'에디토리얼 다크', dark:true,
+      bg:'#0F0E0C', bg2:'#181410',
+      ink:'#FBF7EF', sub:'#E7DDCB', dim:'#B8AD9C', faint:'#8D8374',
+      accent:'#E9B368', accent2:'#F5C682',
+      line:'rgba(246,240,228,.14)', line2:'rgba(246,240,228,.09)',
+      panel:'rgba(246,240,228,.05)', badge:'rgba(9,8,7,.42)',
+      hdr:'rgba(232,220,200,.78)', ftr:'rgba(188,175,153,.9)'
+    },
+    cream: {
+      key:'cream', name:'크림 내추럴', dark:false,
+      bg:'#F7F1E7', bg2:'#FDF9F1',
+      ink:'#2A2318', sub:'#4A4234', dim:'#6E6453', faint:'#958A76',
+      accent:'#A8702E', accent2:'#8B5A22',
+      line:'rgba(42,35,24,.14)', line2:'rgba(42,35,24,.09)',
+      panel:'rgba(42,35,24,.05)', badge:'rgba(255,253,247,.8)',
+      hdr:'rgba(74,66,52,.82)', ftr:'rgba(110,100,83,.95)'
+    },
+    white: {
+      key:'white', name:'모던 화이트', dark:false,
+      bg:'#FFFFFF', bg2:'#F5F7FB',
+      ink:'#14161A', sub:'#3C4048', dim:'#666C76', faint:'#98A0AA',
+      accent:'#2F6BFF', accent2:'#1B4FD1',
+      line:'rgba(20,22,26,.12)', line2:'rgba(20,22,26,.07)',
+      panel:'rgba(20,22,26,.035)', badge:'rgba(255,255,255,.82)',
+      hdr:'rgba(60,64,72,.85)', ftr:'rgba(102,108,118,.95)'
+    },
+    terra: {
+      key:'terra', name:'웜 테라코타', dark:false,
+      bg:'#F6EAE0', bg2:'#FDF6EF',
+      ink:'#3A2418', sub:'#5A3A2A', dim:'#7C5A47', faint:'#A08170',
+      accent:'#C2643C', accent2:'#A44E2C',
+      line:'rgba(58,36,24,.13)', line2:'rgba(58,36,24,.08)',
+      panel:'rgba(58,36,24,.05)', badge:'rgba(255,250,245,.8)',
+      hdr:'rgba(90,58,42,.85)', ftr:'rgba(124,90,71,.95)'
+    }
+  };
+
+  var FIELDS = {
+    stay:      { label:'숙소 · 여행', brand:'STAY · TRAVEL', heads:['예약 전 확인','요금 · 조건','아이 규칙','현장 팁'],
+                 target:'아이와 주말 숙소를 찾지만 실패가 두려운 40~50대 부모',
+                 change:'예약 전 30분 확인 → 후회 없는 숙박',
+                 desire:'실패 없이 고르고 싶다 · 아이가 지루해하지 않을까 하는 불안' },
+    parenting: { label:'육아 · 살림', brand:'TWIN MOM · HOME', heads:['실사용 후기','고르는 기준','가격 · 내구성','주의할 점'],
+                 target:'쌍둥이·두 아이를 키우며 살림템을 최소로 줄이고 싶은 엄마',
+                 change:'매번 사고 버리는 육아템 → 5년 쓰는 하나',
+                 desire:'돈과 공간을 아끼고 싶다 · 아이에게 안전한 걸 쓰고 싶다' },
+    fashion:   { label:'패션 · 무신사', brand:'MUSINSA · STYLE', heads:['소재','핏','가격','체크리스트'],
+                 target:'겨울 아우터를 살 때마다 사이즈와 소재에서 실패하는 20~30대',
+                 change:'눈대중 구매 → 기준 있는 구매',
+                 desire:'오래 입을 옷을 합리적으로 사고 싶다 · 반품 스트레스 없이' },
+    food:      { label:'맛집 · 체험', brand:'LOCAL · REVIEW', heads:['첫인상','메뉴 · 가격','아이 편의','주의할 점'],
+                 target:'김포·수도권에서 아이와 갈 곳을 매주 찾는 6~7세 부모',
+                 change:'검색만 하다 하루를 날림 → 바로 출발',
+                 desire:'아이가 좋아할 곳을 확실히 알고 싶다 · 헛걸음 없이' }
+  };
+
+  /* =========================================================
+     상태
+     ========================================================= */
+  var state = {
+    step: 1,
+    mode: 'manual',
+    field: 'stay',
+    apiKey: '',
+    brand: '',
+    profile: 'by 여행쪼아',
+    subject: '', sub: '', points: '',
+    account: 'jjoa.stay',
+    strategy: { target:'', change:'', desire:'' },
+    slides: [],
+    caption: '', tags: '',
+    theme: 'editorial',
+    active: 0
+  };
+
+  var STORAGE = { key:'cn_gemini_key', theme:'cn_theme', acct:'cn_acct' };
+
+  function store(k, v){ try{ if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){} }
+  function read(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+
+  /* =========================================================
+     DOM helpers
+     ========================================================= */
+  function $(sel, root){ return (root || document).querySelector(sel); }
+  function $$(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
+  var toastTimer = null;
+  function toast(msg){
+    var el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('on'); }, 2600);
+  }
+  function banner(id, msg, kind){
+    var el = document.getElementById(id);
+    if(!el) return;
+    if(!msg){ el.className = 'banner'; el.textContent = ''; return; }
+    el.className = 'banner on' + (kind ? ' ' + kind : '');
+    el.innerHTML = esc(msg);
+  }
+
+  /* =========================================================
+     샘플 원고
+     ========================================================= */
+  function row(num, title, desc, tone){ return { num: num || '', title: title || '', desc: desc || '', tone: tone || '' }; }
+
+  var SAMPLES = {
+    sonokam: {
+      label: '소노캄 경주',
+      field: 'stay',
+      brand: 'SONO CALM · GYEONGJU',
+      subject: '소노캄 경주',
+      sub: '6세 쌍둥이맘의 정보 정리\n요금 · 아이 규칙 · 예약 팁',
+      points: '42.5㎡ | 패밀리 · 4인 기준 | 취사 가능, 추가 요금 없이 묵는 타입\n0원 | 만 7세 미만 인원 추가료 없음 | 6세 아이는 0원\n50,000원 | 어른·청소년 풀앤스파 | 투숙객 20% 할인 40,000원\n11–18시 | 실외풀 주중 운영 | 주말 10:00~19:00',
+      strategy: {
+        target: '아이와 주말 숙소를 찾지만 실패가 두려운 40~50대 부모. 6세 전후 아이와 함께라 수영장·객실 조건을 한 번에 확인하고 싶은 사람.',
+        change: '예약 전 30분 확인 → 후회 없는 숙박. 요금·아이 규칙·현장 팁을 미리 알고 가면 현장에서 흥정하거나 당황하지 않습니다.',
+        desire: '실패 없이 고르고 싶다 · 아이가 지루해하지 않을까 하는 불안 · 1원이라도 아끼고 싶다'
+      },
+      slides: [
+        { kick:'경주 보문단지 · 12월 기준', title:'소노캄 경주 예약 전\n이 *3가지* 모르면\n손해!',
+          sub:'6세 쌍둥이맘의 정보 정리\n요금 · 아이 규칙 · 예약 팁', rows:[], note:'' },
+        { kick:'객실 & 아이 용품', title:'4인 가족은 *패밀리*\n아이 용품은 무료 대여',
+          rows:[ row('42.5㎡','패밀리 · 4인 기준 / 최대 6인','취사 가능. 4인 가족이 추가 요금 없이 묵는 타입입니다'),
+                 row('0원','만 7세 미만은 인원 추가료 없음','3인 기준 디럭스 스위트A에 4인이 묶여도 6세 아이는 0원'),
+                 row('무료\n대여','아기욕조 · 침대가드 · 젖병소독기','예약 불가. 12시 객실 배정 때 가서 선착순으로 받으세요') ],
+          note:'※ 디럭스 스위트A는 기준 3인·취사 불가 — 성인만 4인일 때는 1인 1박 11,000원이 붙습니다' },
+        { kick:'웰니스 풀앤스파', title:'12월에도 *야외 온천풀*\n36개월 미만은 무료',
+          rows:[ row('50,000원','어른 · 청소년','투숙객·제휴카드는 20% 할인된 40,000원. 매표소 현장 결제'),
+                 row('35,000원','어린이 (36개월~)','36개월 미만은 무료 — 의료보험증이나 등본을 지참하세요'),
+                 row('11–18시','실외풀 주중 운영','주말은 10:00~19:00. 12월엔 오후 3시가 마지막 볕입니다') ],
+          note:'※ 동절기 점검으로 일부 풀이 닫는 날이 있습니다. 방문 전 공지사항을 확인하세요' },
+        { kick:'솔직 비교', title:'좋은 점 3 · *아쉬운 점 3*',
+          rows:[ row('✓','야외 온천풀이 12월에도 열립니다 (보문호수 뷰)','','good'),
+                 row('✓','36개월 미만 입장료 0원','','good'),
+                 row('✓','보문호수 도보 10분 · 경주월드 1.8km','','good'),
+                 row('!','키즈풀·슬라이드가 없습니다 (온천 스파)','','bad'),
+                 row('!','만 4세 이상 이성 자녀는 사우나 동반 불가','','bad'),
+                 row('!','주차 유료, 객실별 1~2대만 무료 등록','','bad') ],
+          note:'※ 2025년 9월 리뉴얼 오픈, 객실 418실' },
+        { kick:'1원이라도 싸게', title:'예약 전 *체크리스트 5*',
+          rows:[ row('01','투숙객·제휴카드 20% 할인','매표소 현장 결제, 다른 할인과 중복되지 않습니다'),
+                 row('02','36개월 미만 무료 — 증빙 지참','의료보험증이나 등본이 있어야 적용됩니다'),
+                 row('03','조식은 하루 전 예약하면 10% 할인','성인 50,000 · 6세 25,000 · 36개월 미만 무료'),
+                 row('04','겨울 성수기 날짜를 피하기','12/18~1/31 금·토, 12/24~26, 12/31~1/2은 객실 요금이 뜁니다'),
+                 row('05','카바나·썬베드는 예약 불가','주차는 패밀리·디럭스A 1대, 스위트·디럭스B 2대까지 무료') ],
+          note:'※ 12월 18일부터는 객실만 성수기 — 풀앤스파 요금은 12월 내내 같습니다' },
+        { kick:'', title:'저장해 두고\n경주 갈 때 꺼내 보세요',
+          sub:'자세한 정리와 최저가 링크는\n*프로필 링크(jjoa.stay)*에서!',
+          rows:[], note:'사진 · 소노캄 경주 공식 홈페이지\n요금·규칙 2026.11.29 기준' }
+      ],
+      caption:'※ 마리트 파트너 활동 포함\n12월 경주 아이랑 물놀이는 소노캄 경주 풀앤스파. 어른 50,000원·36개월 미만 무료, 투숙객 20%면 40,000원. 야외 온천풀은 오후 3시가 마지막 볕. 저장해 두세요 📌',
+      tags:'#소노캄경주 #경주아이랑숙소 #경주호캉스 #아이동반숙소 #여행쪼아'
+    },
+
+    musinsa: {
+      label: '무신사 코트',
+      field: 'fashion',
+      brand: 'MUSINSA · WINTER COAT',
+      subject: '무신사 겨울 코트',
+      sub: '3년 입는 코트 고르는 기준\n소재 · 핏 · 가격 · 반품',
+      points: '울 80% | 보온은 소재에서 결정 | 캐시미어 10% 이상이면 더 부드럽습니다\n총장 | 어깨보다 총장 | 무릎 아래가 가장 안전합니다\n세일 주기 | 정가보다 시즌 오프 | 1월 중순이 가장 쌉니다\n반품 | 받자마자 실측 | 어깨·소매부터 재 보세요',
+      strategy: {
+        target: '겨울 아우터를 살 때마다 사이즈와 소재에서 실패하는 20~30대. 리뷰 사진은 많은데 내 몸엔 안 맞는 사람.',
+        change: '눈대중 구매 → 기준 있는 구매. 소재·총장·세일 주기만 알면 반품 없이 한 번에 끝납니다.',
+        desire: '오래 입을 옷을 합리적으로 사고 싶다 · 반품 스트레스 없이 한 번에 성공하고 싶다'
+      },
+      slides: [
+        { kick:'무신사 · 겨울 코트', title:'겨울 코트\n*실패 없이* 고르는\n4가지 기준', sub:'3년 입는 코트 고르는 법\n소재 · 핏 · 가격 · 반품', rows:[], note:'' },
+        { kick:'소재', title:'울 80% 이상이면\n*보온은 끝*', rows:[
+          row('80%','울 함량 기준','울이 80% 아래면 보온보다 마모가 먼저 옵니다'),
+          row('10%','캐시미어 섞이면','부드러움과 광택이 살아나 한 벌 값이 합니다'),
+          row('×','폴리에스터 100%','가볍지만 정전기·보풀이 빨리 옵니다') ],
+          note:'※ 소재 표시는 안감이 아니라 겉감 기준으로 보세요' },
+        { kick:'핏', title:'어깨선보다\n*총장*을 먼저 보세요', rows:[
+          row('무릎','아래까지 오는 기장','170cm 기준 가장 실패가 적은 기장입니다'),
+          row('어깨','44~46cm','패딩 안에 입을 땐 46cm까지 여유를 두세요'),
+          row('소매','손목뼈까지','니트 소매가 1cm 나오면 자연스럽습니다') ],
+          note:'※ 상세 페이지 실측표가 리뷰 사진보다 정확합니다' },
+        { kick:'가격', title:'정가보다 *세일 주기*를\n노리세요', rows:[
+          row('12월','연말 세일 시작','인기 사이즈는 먼저 빠집니다'),
+          row('1월','시즌 오프 30~50%','색상·사이즈가 남아 있으면 최저가'),
+          row('쿠폰','무신사 첫 구매','등급 쿠폰과 중복되는지 확인하세요') ],
+          note:'※ 무신사는 판매자별로 할인 주기가 달라 같은 코트도 가격이 다릅니다' },
+        { kick:'체크리스트', title:'구매 전 *3분* 점검', rows:[
+          row('01','리뷰 사진에서 어깨선 확인','정면보다 옆·뒤 사진이 정확합니다'),
+          row('02','실측표와 내 옷 비교','가장 잘 맞는 코트를 펴 놓고 재 보세요'),
+          row('03','반품 배송비 확인','무료 반품인지, 교환만 되는지') ],
+          note:'※ 받자마자 실측하고 택을 떼지 마세요' },
+        { kick:'', title:'저장해 두고\n겨울 코트 살 때 꺼내 보세요', sub:'자세한 코트 비교와 링크는\n*프로필 링크(@jjoa.stay)*에서!', rows:[], note:'정리 · 여행쪼아\n가격·기준 2026.11 기준' }
+      ],
+      caption:'겨울 코트는 소재·총장만 봐도 반품이 사라져요. 울 80% 이상, 무릎 아래 기장, 1월 시즌오프가 정답. 저장해 두고 살 때 꺼내 보세요 🧥',
+      tags:'#무신사코트 #겨울코트 #코트추천 #남자코트 #여행쪼아'
+    },
+
+    twin: {
+      label: '쌍둥이 육아템',
+      field: 'parenting',
+      brand: 'TWIN MOM · 5 YEARS',
+      subject: '쌍둥이 육아템',
+      sub: '둘 키우며 진짜 쓴 것만\n수면 · 이유식 · 외출',
+      points: '수면 | 밤중 수유 줄이기 | 분유 제조기 하나로 밤 30분을 벌었습니다\n이유식 | 한 번에 두 그릇 | 6구 찜기로 주 2회만 조리합니다\n외출 | 유모차 정리 | 5kg 아래 휴대용으로 바꾸고 나서 외출이 편해졌습니다\n내구성 | 5년 쓴 것 | 리뷰보다 AS 기간을 보세요',
+      strategy: {
+        target: '쌍둥이·두 아이를 키우며 살림템을 최소로 줄이고 싶은 엄마. 사놓고 안 쓰는 육아템에 지친 사람.',
+        change: '매번 사고 버리는 육아템 → 5년 쓰는 하나. 필요한 것만 남기면 집도 시간도 넓어집니다.',
+        desire: '돈과 공간을 아끼고 싶다 · 아이에게 안전한 걸 쓰고 싶다'
+      },
+      slides: [
+        { kick:'쌍둥이 육아 5년차', title:'둘 키우며\n*진짜 쓴* 살림템만\n골랐어요', sub:'수면 · 이유식 · 외출\n사놓고 안 쓴 건 뺐습니다', rows:[], note:'' },
+        { kick:'수면', title:'밤중 수유는\n*이거 하나로* 줄었어요', rows:[
+          row('30분','밤마다 벌어준 시간','분유 제조기로 물 온도 맞출 시간이 사라졌습니다'),
+          row('2개','쌍둥이는 두 개','한 번에 두 병이 되어야 의미가 있습니다'),
+          row('5년','AS 기간 확인','리뷰보다 AS 기간이 긴 제품을 고르세요') ],
+          note:'※ 2021년생 쌍둥이 기준, 지금도 쓰고 있는 제품만 적었습니다' },
+        { kick:'이유식', title:'6구 찜기로\n*주 2회*만 조리해요', rows:[
+          row('6구','한 번에 두 끼','둘 먹이면 3구씩 딱 맞습니다'),
+          row('2회','주 2회 조리','소분 냉동하면 평일엔 데우기만'),
+          row('×','이유식 마스터기','씻을 부품이 많아 결국 손이 안 갑니다') ],
+          note:'※ 조리도구는 부품 수가 적을수록 오래 씁니다' },
+        { kick:'외출', title:'유모차는 *5kg 아래*로\n바꾸고 나서 편해졌어요', rows:[
+          row('5kg','휴대용 무게','차에 싣고 내리는 횟수가 하루 4번입니다'),
+          row('1초','접이 방식','한 손으로 접히는지 매장에서 꼭 해 보세요'),
+          row('2인','쌍둥이 기준','나란히형은 문 폭을 먼저 재세요') ],
+          note:'※ 엘리베이터·차 트렁크 크기를 먼저 확인하세요' },
+        { kick:'정리', title:'안 쓴 육아템\n*이 3개*였어요', rows:[
+          row('01','젖병 소독기','끓는 물이 더 빨랐습니다'),
+          row('02','아기 욕조','세면대와 함께 썼습니다'),
+          row('03','이유식 마스터기','부품이 많아 손이 안 갔습니다') ],
+          note:'※ 집마다 다르니 우리 동선부터 적어 보세요' },
+        { kick:'', title:'저장해 두고\n살림템 살 때 꺼내 보세요', sub:'실사용 후기와 링크는\n*프로필 링크(@sweetgirl5058)*에서!', rows:[], note:'정리 · 쌍둥이맘\n2026.11 기준' }
+      ],
+      caption:'둘 키우면 살림템은 \'하나로 오래\'가 정답이에요. 밤중 수유 30분, 이유식 주 2회, 5kg 유모차. 사놓고 안 쓴 3개도 같이 적었어요. 저장해 두세요 🧸',
+      tags:'#쌍둥이육아 #육아템추천 #육아살림 #두아이맘 #여행쪼아'
+    },
+
+    cafe: {
+      label: '김포 키즈카페',
+      field: 'food',
+      brand: 'GIMPO · KIDS CAFE',
+      subject: '김포 키즈카페',
+      sub: '6세 쌍둥이랑 가기 전\n꼭 확인할 5가지',
+      points: '주차 | 매장 주차 대수 | 건물 주차는 2시간만 무료인 곳이 많습니다\n나이 | 6세 이용 가능 | 초등 이상만 되는 키즈룸도 있습니다\n대기 | 주말 오전 대기 | 11시 이전 입장이 가장 여유롭습니다\n음식 | 외부 음식 반입 | 물·이유식만 허용하는 곳이 대부분입니다',
+      strategy: {
+        target: '김포·수도권에서 6~7세 아이와 주말에 갈 곳을 매주 찾는 부모. 검색만 하다 하루를 날리는 사람.',
+        change: '검색만 하다 하루를 날림 → 바로 출발. 주차·나이·대기만 알면 헛걸음이 없습니다.',
+        desire: '아이가 좋아할 곳을 확실히 알고 싶다 · 주말을 낭비하지 않고 싶다'
+      },
+      slides: [
+        { kick:'김포 · 6세 쌍둥이', title:'키즈카페 가기 전\n*이 5가지* 안 보면\n두 번 갑니다', sub:'6세 쌍둥이맘의 현장 체크\n주차 · 나이 · 대기', rows:[], note:'' },
+        { kick:'주차', title:'주차는 *2시간*이\n한계인 곳이 많아요', rows:[
+          row('2시간','건물 주차 무료','키즈카페 3시간이면 1,000~2,000원이 붙습니다'),
+          row('10대','매장 전용','주말엔 11시 전에 도착해야 합니다'),
+          row('✓','카페 옆 공영주차장','시간당 요금이 더 싼 경우가 많습니다') ],
+          note:'※ 방문 전에 주차 등록 방법(QR·차량번호)을 확인하세요' },
+        { kick:'나이', title:'6세가 *들어갈 수 있는지*\n먼저 물어보세요', rows:[
+          row('6세','이용 가능 연령','초등 이상만 받는 키즈룸도 있습니다'),
+          row('보호자','동반 1인 필수','쌍둥이는 보호자 2명이 편합니다'),
+          row('양말','아이·어른 모두','미끄럼 방지 양말을 챙기세요') ],
+          note:'※ 전화 한 통이 헛걸음보다 빠릅니다' },
+        { kick:'대기', title:'주말은 *11시 전*이\n가장 여유로워요', rows:[
+          row('11시','오전 입장','12시 넘으면 대기 30분 이상'),
+          row('2시간','평균 체류','점심 전에 나오면 근처 식당도 여유'),
+          row('예약','네이버 예약 여부','주말은 예약이 있는 곳이 낫습니다') ],
+          note:'※ 6세 쌍둥이는 2시간이면 충분히 놉니다' },
+        { kick:'현장 팁', title:'가기 전 *3분* 체크', rows:[
+          row('01','외부 음식 반입 여부','물·이유식만 되는 곳이 대부분'),
+          row('02','보호자 좌석·카페','앉을 자리가 있는지“”'),
+          row('03','화장실·기저귀실','2층에 없는 곳도 있습니다') ],
+          note:'※ 사진은 아이 얼굴이 나오지 않게 다시 찍으세요' },
+        { kick:'', title:'저장해 두고\n주말에 꺼내 보세요', sub:'자세한 후기와 링크는\n*프로필 링크(@jjoa.stay)*에서!', rows:[], note:'정리 · 여행쪼아\n2026.11 기준' }
+      ],
+      caption:'김포에서 6세 쌍둥이랑 키즈카페 갈 때는 주차 2시간·이용 나이·11시 전 입장만 확인해도 헛걸음이 없어요. 저장해 두고 주말에 꺼내 보세요 ☕',
+      tags:'#김포키즈카페 #아이랑갈만한곳 #6세아이 #김포육아 #여행쪼아'
+    }
+  };
+
+  function loadSample(key){
+    var s = SAMPLES[key];
+    if(!s) return;
+    state.field = s.field;
+    state.brand = s.brand || '';
+    state.subject = s.subject;
+    state.sub = s.sub;
+    state.points = s.points;
+    state.strategy = { target:s.strategy.target, change:s.strategy.change, desire:s.strategy.desire };
+    state.caption = s.caption;
+    state.tags = s.tags;
+    state.account = s.field === 'parenting' ? 'sweetgirl5058' : 'jjoa.stay';
+    state.slides = s.slides.map(function(sl, i){
+      return makeSlide(i, sl);
+    });
+    if(s.field === 'parenting') state.profile = 'by 여행쪼아';
+    syncStep1();
+    toast('「' + s.label + '」 샘플을 불러왔어요 — 4단계까지 바로 갈 수 있어요');
+  }
+
+  function makeSlide(i, src){
+    src = src || {};
+    return {
+      layout: i === 0 ? 'cover' : (i === 5 ? 'cta' : 'body'),
+      kick: src.kick || '',
+      title: src.title || '',
+      sub: src.sub || '',
+      rows: (src.rows || []).map(function(r){ return row(r.num, r.title, r.desc, r.tone); }),
+      note: src.note || '',
+      photo: null, img: null, fileName: '',
+      pos: 'bottom'
+    };
+  }
+
+  /* =========================================================
+     Canvas 렌더 엔진
+     ========================================================= */
+  var FONT_FAMILY = '"Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+
+  function hexA(hex, a){
+    if(hex.charAt(0) !== '#' || hex.length !== 7) return hex;
+    var n = parseInt(hex.slice(1), 16);
+    return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+
+  function setFont(ctx, weight, size, ls){
+    ctx.font = weight + ' ' + size + 'px ' + FONT_FAMILY;
+    if('letterSpacing' in ctx) ctx.letterSpacing = (ls || 0) + 'px';
+  }
+
+  function parseRich(str){
+    var out = [], hi = false, chars = Array.from(String(str == null ? '' : str));
+    for(var i = 0; i < chars.length; i++){
+      var ch = chars[i];
+      if(ch === '*'){ hi = !hi; continue; }
+      out.push({ ch: ch, hi: hi });
+    }
+    return out;
+  }
+
+  function richLines(ctx, text, maxW){
+    var out = [];
+    var paras = String(text == null ? '' : text).split('\n');
+    for(var p = 0; p < paras.length; p++){
+      var toks = parseRich(paras[p]);
+      var line = [], wsum = 0;
+      for(var i = 0; i < toks.length; i++){
+        var cw = ctx.measureText(toks[i].ch).width;
+        if(wsum + cw > maxW && line.length){
+          var br = -1;
+          for(var j = line.length - 1; j >= 0; j--){ if(line[j].ch === ' '){ br = j; break; } }
+          if(br > 0){
+            out.push(line.slice(0, br));
+            var rest = line.slice(br + 1);
+            wsum = 0;
+            for(var k = 0; k < rest.length; k++) wsum += ctx.measureText(rest[k].ch).width;
+            line = rest;
+          } else {
+            out.push(line); line = []; wsum = 0;
+          }
+        }
+        line.push(toks[i]); wsum += cw;
+      }
+      out.push(line);
+    }
+    return out;
+  }
+
+  function lineWidth(ctx, line){
+    var w = 0;
+    for(var i = 0; i < line.length; i++) w += ctx.measureText(line[i].ch).width;
+    return w;
+  }
+
+  /* 줄 단위로 그린다. x는 정렬 기준 시작점, maxW는 정렬 폭 */
+  function drawRich(ctx, lines, x, y, lh, color, accent, align, maxW){
+    var yy = y;
+    for(var i = 0; i < lines.length; i++){
+      var line = lines[i].slice();
+      while(line.length && line[line.length - 1].ch === ' ') line.pop();
+      var total = lineWidth(ctx, line);
+      var sx = align === 'center' ? x + (maxW - total) / 2
+             : align === 'right'  ? x + maxW - total
+             : x;
+      for(var j = 0; j < line.length; j++){
+        ctx.fillStyle = line[j].hi ? accent : color;
+        ctx.fillText(line[j].ch, sx, yy);
+        sx += ctx.measureText(line[j].ch).width;
+      }
+      yy += lh;
+    }
+    return yy;
+  }
+
+  /* 자간 있는 짧은 라벨 (대문자 캡션 등) */
+  function spaced(ctx, text, x, y, ls, align, color){
+    var chars = Array.from(String(text));
+    var total = 0, i;
+    for(i = 0; i < chars.length; i++) total += ctx.measureText(chars[i]).width + ls;
+    total = Math.max(0, total - ls);
+    var sx = align === 'right' ? x - total : align === 'center' ? x - total / 2 : x;
+    ctx.fillStyle = color;
+    for(i = 0; i < chars.length; i++){
+      ctx.fillText(chars[i], sx, y);
+      sx += ctx.measureText(chars[i]).width + ls;
+    }
+    return total;
+  }
+
+  function roundRect(ctx, x, y, w, h, r){
+    var rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.lineTo(x + w - rr, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+    ctx.lineTo(x + w, y + h - rr);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    ctx.lineTo(x + rr, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+    ctx.lineTo(x, y + rr);
+    ctx.quadraticCurveTo(x, y, x + rr, y);
+    ctx.closePath();
+  }
+
+  /* ---------- 배경 ---------- */
+  function procedural(ctx, t){
+    var g = ctx.createLinearGradient(0, 0, W * 0.35, H);
+    g.addColorStop(0, t.bg2);
+    g.addColorStop(0.5, t.bg);
+    g.addColorStop(1, t.bg);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    var rg = ctx.createRadialGradient(W * 0.8, H * 0.14, 10, W * 0.8, H * 0.14, 780);
+    rg.addColorStop(0, hexA(t.accent, t.dark ? 0.20 : 0.16));
+    rg.addColorStop(0.55, hexA(t.accent, t.dark ? 0.05 : 0.05));
+    rg.addColorStop(1, hexA(t.accent, 0));
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, W, H);
+
+    var rg2 = ctx.createRadialGradient(W * 0.06, H * 0.92, 10, W * 0.06, H * 0.92, 640);
+    rg2.addColorStop(0, hexA(t.dark ? '#F6F0E4' : '#2A2318', t.dark ? 0.05 : 0.045));
+    rg2.addColorStop(1, hexA(t.dark ? '#F6F0E4' : '#2A2318', 0));
+    ctx.fillStyle = rg2;
+    ctx.fillRect(0, 0, W, H);
+
+    /* 얇은 프레임 — 사진이 없을 때만 */
+    ctx.strokeStyle = t.dark ? 'rgba(246,240,228,.10)' : hexA(t.ink, 0.10);
+    ctx.lineWidth = 1;
+    ctx.strokeRect(34.5, 34.5, W - 69, H - 69);
+  }
+
+  function drawPhotoCover(ctx, img, x, y, w, h){
+    var ir = img.naturalWidth / img.naturalHeight, br = w / h;
+    var dw, dh;
+    if(ir > br){ dh = h; dw = h * ir; } else { dw = w; dh = w / ir; }
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+    ctx.restore();
+  }
+
+  function scrim(ctx, t, stops, y0, y1){
+    var g = ctx.createLinearGradient(0, y0, 0, y1);
+    for(var i = 0; i < stops.length; i++) g.addColorStop(stops[i][0], stops[i][1]);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0));
+  }
+
+  function bgA(t, a){ return hexA(t.bg, a); }
+
+  /* 표지·CTA: 풀블리드 사진 */
+  function fullPhoto(ctx, t, slide, kind){
+    procedural(ctx, t);
+    if(slide.img && slide.img.naturalWidth){
+      drawPhotoCover(ctx, slide.img, 0, 0, W, H);
+      if(kind === 'cover'){
+        scrim(ctx, t, [[0, bgA(t, t.dark ? 0.62 : 0.55)], [0.18, bgA(t, t.dark ? 0.10 : 0.08)], [0.32, bgA(t, 0)],
+                       [0.46, bgA(t, t.dark ? 0.28 : 0.20)], [0.58, bgA(t, t.dark ? 0.66 : 0.62)],
+                       [0.76, bgA(t, t.dark ? 0.90 : 0.88)], [1, bgA(t, t.dark ? 0.96 : 0.95)]], 0, H);
+        if(slide.pos === 'top'){
+          scrim(ctx, t, [[0, bgA(t, t.dark ? 0.94 : 0.93)], [0.34, bgA(t, t.dark ? 0.84 : 0.82)],
+                         [0.62, bgA(t, 0)], [1, bgA(t, 0.25)]], 0, H);
+        }
+      } else {
+        scrim(ctx, t, [[0, bgA(t, t.dark ? 0.84 : 0.85)], [0.26, bgA(t, t.dark ? 0.55 : 0.55)],
+                       [0.55, bgA(t, t.dark ? 0.72 : 0.74)], [0.78, bgA(t, t.dark ? 0.93 : 0.92)],
+                       [1, bgA(t, t.dark ? 0.97 : 0.96)]], 0, H);
+      }
+    } else {
+      /* 사진 없이도 표지처럼 보이게: 큰 원형 하이라이트 + 대각선 결 */
+      ctx.save();
+      ctx.globalAlpha = t.dark ? 0.5 : 0.42;
+      var rg = ctx.createRadialGradient(W * 0.62, H * 0.34, 40, W * 0.62, H * 0.34, 520);
+      rg.addColorStop(0, hexA(t.accent, 0.30));
+      rg.addColorStop(1, hexA(t.accent, 0));
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      ctx.save();
+      ctx.strokeStyle = t.dark ? 'rgba(246,240,228,.06)' : hexA(t.ink, 0.05);
+      ctx.lineWidth = 2;
+      for(var i = -4; i < 14; i++){
+        ctx.beginPath();
+        ctx.moveTo(-200 + i * 130, H + 100);
+        ctx.lineTo(360 + i * 130, -100);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    /* 하단/상단 딤 — 텍스트 자리 확보 */
+    if(kind === 'cover' && slide.pos !== 'top'){
+      var g2 = ctx.createLinearGradient(0, H * 0.42, 0, H);
+      g2.addColorStop(0, bgA(t, 0));
+      g2.addColorStop(1, bgA(t, t.dark ? 0.55 : 0.45));
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, H * 0.42, W, H * 0.58);
+    }
+  }
+
+  /* 본문: 상단 or 하단 이미지 밴드 */
+  function bandPhoto(ctx, t, slide, atTop){
+    var bandH = 430;
+    var y = atTop ? 0 : H - bandH;
+    if(!(slide.img && slide.img.naturalWidth)) return;
+    drawPhotoCover(ctx, slide.img, 0, y, W, bandH);
+    if(atTop){
+      /* 사진 위 헤더 가독성 */
+      scrim(ctx, t, [[0, bgA(t, t.dark ? 0.80 : 0.66)], [0.45, bgA(t, t.dark ? 0.30 : 0.20)], [1, bgA(t, 0)]], 0, 250);
+      /* 페이지 배경으로 부드럽게 */
+      scrim(ctx, t, [[0, bgA(t, 0)], [0.55, bgA(t, t.dark ? 0.50 : 0.45)], [1, bgA(t, 1)]], bandH - 290, bandH - 80);
+      ctx.fillStyle = t.bg;
+      ctx.fillRect(0, bandH - 80, W, 80);
+    } else {
+      scrim(ctx, t, [[0, bgA(t, 1)], [0.45, bgA(t, t.dark ? 0.50 : 0.45)], [1, bgA(t, 0)]], H - bandH + 80, H - bandH + 290);
+      ctx.fillStyle = t.bg;
+      ctx.fillRect(0, H - bandH, W, 80);
+      scrim(ctx, t, [[0, bgA(t, 0)], [0.55, bgA(t, t.dark ? 0.45 : 0.35)], [1, bgA(t, t.dark ? 0.80 : 0.62)]], H - 250, H);
+    }
+  }
+
+  /* ---------- 공통 헤더/푸터 ---------- */
+  function drawHeader(ctx, t, slide, idx, total){
+    var brand = (state.brand || FIELDS[state.field].brand || '').toUpperCase();
+    if(slide.kick && !brand) brand = slide.kick;
+    setFont(ctx, 500, 17, 0);
+    spaced(ctx, brand, M, 74, 3.4, 'left', t.hdr);
+    setFont(ctx, 500, 17, 0);
+    spaced(ctx, pad2(idx + 1) + ' / ' + pad2(total), W - M, 74, 2.8, 'right', t.hdr);
+  }
+
+  function drawFooter(ctx, t, total){
+    ctx.strokeStyle = t.line2;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(M, H - 92); ctx.lineTo(W - M, H - 92); ctx.stroke();
+    setFont(ctx, 500, 16, 0);
+    spaced(ctx, state.profile || 'by 여행쪼아', M, H - 60, 1.6, 'left', t.ftr);
+    spaced(ctx, '@' + (state.account || 'jjoa.stay'), W - M, H - 60, 1.6, 'right', t.ftr);
+  }
+
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+
+  /* ---------- 표지 ---------- */
+  function drawCover(ctx, t, slide, idx, total){
+    fullPhoto(ctx, t, slide, 'cover');
+
+    /* 좌상단 프로필 배지 */
+    setFont(ctx, 700, 17, 0);
+    var badgeText = state.profile || 'by 여행쪼아';
+    var tw = 0;
+    for(var i = 0; i < Array.from(badgeText).length; i++) tw += ctx.measureText(Array.from(badgeText)[i]).width;
+    var bw = tw + 34, bh = 44;
+    ctx.fillStyle = t.badge;
+    ctx.strokeStyle = t.dark ? 'rgba(246,240,228,.40)' : hexA(t.ink, 0.25);
+    roundRect(ctx, M_COVER, 44, bw, bh, 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = t.ink;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(badgeText, M_COVER + 17, 44 + bh / 2 + 1);
+
+    /* 우상단 페이지 */
+    setFont(ctx, 500, 17, 0);
+    spaced(ctx, pad2(idx + 1) + ' / ' + pad2(total), W - M_COVER, 68, 2.8, 'right', t.hdr);
+
+    var maxW = W - M_COVER * 2;
+    var kick = slide.kick || '';
+    var sub = slide.sub || '';
+
+    /* 제목 크기 자동 (3줄까지) */
+    var tSize = 96, lines, lh;
+    for(var tries = 0; tries < 5; tries++){
+      setFont(ctx, 700, tSize, -3);
+      lh = tSize * 1.16;
+      lines = richLines(ctx, slide.title || '제목을 입력하세요', maxW);
+      if(lines.length <= 3) break;
+      tSize -= 8;
+    }
+    setFont(ctx, 400, 31, 0);
+    var subLines = sub ? richLines(ctx, sub, maxW) : [];
+    var subLh = 46;
+
+    setFont(ctx, 500, 19, 0);
+    var kickH = kick ? 26 : 0;
+    var blockH = kickH + (kick ? 20 : 0) + lines.length * lh + 30 + 3 + 28 + subLines.length * subLh;
+    var startY;
+    if(slide.pos === 'top') startY = 168;
+    else startY = H - 132 - blockH;
+    startY = Math.max(150, startY);
+
+    var y = startY;
+    ctx.textBaseline = 'top';
+    var sPhoto = !!(slide.img && slide.img.naturalWidth);
+    if(sPhoto){
+      ctx.save();
+      ctx.shadowColor = t.dark ? 'rgba(0,0,0,.55)' : 'rgba(255,255,255,.85)';
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetY = 2;
+    }
+    if(kick){
+      setFont(ctx, 500, 19, 0);
+      spaced(ctx, kick, M_COVER, y, 4.2, 'left', t.accent2);
+      y += kickH + 20;
+    }
+    setFont(ctx, 700, tSize, -3);
+    y = drawRich(ctx, lines, M_COVER, y, lh, t.ink, t.accent, 'left', maxW);
+    /* 강조선 */
+    y += 8;
+    ctx.fillStyle = t.accent;
+    ctx.fillRect(M_COVER, y, 58, 3);
+    y += 3 + 30;
+    if(subLines.length){
+      setFont(ctx, 400, 31, -0.4);
+      y = drawRich(ctx, subLines, M_COVER, y, subLh, t.sub, t.accent2, 'left', maxW);
+    }
+    if(sPhoto) ctx.restore();
+
+    /* 하단 행 */
+    setFont(ctx, 500, 16, 0);
+    spaced(ctx, (state.brand || FIELDS[state.field].brand || '').toUpperCase(), M_COVER, H - 52, 2.6, 'left', t.dark ? 'rgba(211,198,176,.95)' : t.ftr);
+    spaced(ctx, '@' + (state.account || 'jjoa.stay'), W - M_COVER, H - 52, 2.6, 'right', t.dark ? 'rgba(211,198,176,.95)' : t.ftr);
+  }
+
+  /* ---------- 본문 ---------- */
+  function bodyMetrics(k){
+    return {
+      kickNo: 22 * k, kick: 19 * k, h2: 62 * k, h2Lh: 62 * k * 1.24,
+      rowTitle: 33 * k, rowTitleLh: 33 * k * 1.32, rowDesc: 26 * k, rowDescLh: 26 * k * 1.42,
+      num: 34 * k, numSmall: 27 * k, padX: 26 * k, padY: 25 * k, gap: 15 * k,
+      note: 21 * k, noteLh: 21 * k * 1.5
+    };
+  }
+
+  function layoutRows(ctx, t, s, k){
+    var m = bodyMetrics(k), blocks = [], totalH = 0;
+    /* 숫자 칸 너비 — 가장 긴 숫자에 맞춰 좁힌다 */
+    var numMax = 0;
+    setFont(ctx, 700, m.num, -1);
+    for(var n = 0; n < s.rows.length; n++){
+      var nls = String(s.rows[n].num || '').split('\n');
+      for(var q = 0; q < nls.length; q++) numMax = Math.max(numMax, ctx.measureText(nls[q]).width);
+    }
+    var numW = numMax ? Math.max(96 * k, Math.min(138 * k, numMax + 26 * k)) : 0;
+    var gapNum = numW ? 24 * k : 0;
+
+    for(var i = 0; i < s.rows.length; i++){
+      var r = s.rows[i];
+      var textW = (W - M * 2) - m.padX * 2 - numW - gapNum;
+      setFont(ctx, 700, m.rowTitle, -1);
+      var tLines = richLines(ctx, r.title || '', textW);
+      setFont(ctx, 400, m.rowDesc, -0.4);
+      var dLines = r.desc ? richLines(ctx, r.desc, textW) : [];
+      var textH = tLines.length * m.rowTitleLh + (dLines.length ? 7 * k + dLines.length * m.rowDescLh : 0);
+      var numLines = (r.num || '').split('\n');
+      var numH = numW ? numLines.length * (m.num * 1.2) : 0;
+      var h = m.padY * 2 + Math.max(textH, numH * 0.92);
+      blocks.push({ r: r, tLines: tLines, dLines: dLines, textW: textW, numW: numW, gapNum: gapNum, h: h, centerNum: numMax < 70 });
+      totalH += h + (i < s.rows.length - 1 ? m.gap : 0);
+    }
+    return { blocks: blocks, h: totalH, m: m };
+  }
+
+  function bodyBlockHeight(ctx, t, s, k){
+    var m = bodyMetrics(k);
+    setFont(ctx, 700, m.h2, -2);
+    var h2 = richLines(ctx, s.title || '', W - M * 2);
+    var h = m.kick * 1.5 + 16 * k + h2.length * m.h2Lh;
+    var rows = layoutRows(ctx, t, s, k);
+    if(s.rows.length) h += 34 * k + rows.h;
+    if(s.note) h += 24 * k + richLines2(ctx, s.note, W - M * 2, m.note).length * m.noteLh;
+    return h;
+  }
+
+  function richLines2(ctx, text, maxW, size){
+    setFont(ctx, 400, size, -0.2);
+    return richLines(ctx, text, maxW);
+  }
+
+  function drawBody(ctx, t, slide, idx, total){
+    var hasPhoto = !!(slide.img && slide.img.naturalWidth);
+    var atTop = slide.pos !== 'top';
+    procedural(ctx, t);
+    if(hasPhoto) bandPhoto(ctx, t, slide, atTop);
+
+    drawHeader(ctx, t, slide, idx, total);
+
+    var topY = hasPhoto && atTop ? 392 : 118;
+    var bottomLimit = H - 128;
+    if(hasPhoto && !atTop) bottomLimit = H - 430 - 46;
+
+    var available = bottomLimit - topY;
+    var k = 1, hgt = bodyBlockHeight(ctx, t, slide, 1);
+    /* 내용이 적으면 글자를 키워 여백을 채운다 */
+    if(hgt > 0 && hgt < available * 0.62){
+      k = Math.min(1.34, Math.sqrt((available * 0.62) / hgt));
+      hgt = bodyBlockHeight(ctx, t, slide, k);
+    }
+    for(var step = 0; step < 5 && hgt > available; step++){
+      k = Math.max(0.62, k * Math.min(0.97, Math.sqrt(available / hgt)));
+      hgt = bodyBlockHeight(ctx, t, slide, k);
+    }
+
+    /* 빈 공간이 크면 큰 장 번호를 watermark로 */
+    if(hgt < available * 0.72){
+      ctx.save();
+      ctx.globalAlpha = t.dark ? 0.05 : 0.045;
+      setFont(ctx, 700, 340, -12);
+      ctx.fillStyle = t.accent;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillText(pad2(idx + 1), W - 14, H - 26);
+      ctx.restore();
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+    }
+    /* 사진이 없으면 문구 위치(상단/하단)에 따라 블록을 배치 */
+    if(!hasPhoto){
+      var free = Math.max(0, available - hgt);
+      topY = topY + (slide.pos === 'top' ? 0 : free * 0.82);
+    }
+    var m = bodyMetrics(k);
+    var x = M, maxW = W - M * 2, y = topY;
+    ctx.textBaseline = 'top';
+
+    /* 킥커 */
+    if(slide.kick){
+      setFont(ctx, 500, m.kick, 0);
+      var noTxt = pad2(idx + 1);
+      var noW = spaced(ctx, noTxt, x, y + 2, 1, 'left', t.accent2);
+      spaced(ctx, slide.kick, x + noW + 16 * k, y + 2, 3.4, 'left', t.accent2);
+    }
+    y += m.kick * 1.5 + 16 * k;
+
+    /* 제목 */
+    setFont(ctx, 700, m.h2, -2);
+    var h2Lines = richLines(ctx, slide.title || '', maxW);
+    y = drawRich(ctx, h2Lines, x, y, m.h2Lh, t.ink, t.accent, 'left', maxW);
+
+    /* 행 */
+    if(slide.rows.length){
+      y += 34 * k;
+      var rows = layoutRows(ctx, t, slide, k);
+      for(var i = 0; i < rows.blocks.length; i++){
+        var b = rows.blocks[i], r = b.r;
+        ctx.fillStyle = t.panel;
+        ctx.fillRect(x, y, maxW, b.h);
+        ctx.fillStyle = r.tone === 'bad' ? t.faint : t.accent;
+        ctx.fillRect(x, y, 3 * k, b.h);
+
+        /* 숫자/아이콘 */
+        var numColor = r.tone === 'bad' ? t.faint : (r.tone === 'good' ? t.accent : t.accent2);
+        if(b.numW){
+          var numLines = (r.num || '').split('\n');
+          var nf = m.num;
+          setFont(ctx, 700, nf, -1);
+          var longest = 0;
+          for(var q = 0; q < numLines.length; q++) longest = Math.max(longest, ctx.measureText(numLines[q]).width);
+          while(longest > b.numW - 8 && nf > m.numSmall * 0.86){
+            nf -= 1.5; setFont(ctx, 700, nf, -1);
+            longest = 0;
+            for(var q2 = 0; q2 < numLines.length; q2++) longest = Math.max(longest, ctx.measureText(numLines[q2]).width);
+          }
+          ctx.fillStyle = numColor;
+          ctx.textBaseline = 'top';
+          var nw0 = ctx.measureText(numLines[0] || '').width;
+          var nx0 = b.centerNum ? x + m.padX + Math.max(0, (b.numW - nw0) / 2) : x + m.padX;
+          var ny = y + (b.h - numLines.length * nf * 1.18) / 2 + 1;
+          for(var nl = 0; nl < numLines.length; nl++){
+            ctx.fillText(numLines[nl], nx0, ny);
+            ny += nf * 1.18;
+          }
+        }
+
+        /* 제목·설명 */
+        var tx = x + m.padX + b.numW + b.gapNum;
+        setFont(ctx, 700, m.rowTitle, -1);
+        var ty = y + (b.h - (b.tLines.length * m.rowTitleLh + (b.dLines.length ? 7 * k + b.dLines.length * m.rowDescLh : 0))) / 2;
+        for(var tl = 0; tl < b.tLines.length; tl++){
+          var line = b.tLines[tl].slice();
+          var lw = lineWidth(ctx, line);
+          var sx = tx;
+          for(var c = 0; c < line.length; c++){
+            ctx.fillStyle = line[c].hi ? t.accent : t.ink;
+            ctx.fillText(line[c].ch, sx, ty);
+            sx += ctx.measureText(line[c].ch).width;
+          }
+          ty += m.rowTitleLh;
+        }
+        if(b.dLines.length){
+          ty += 7 * k;
+          setFont(ctx, 400, m.rowDesc, -0.4);
+          for(var dl = 0; dl < b.dLines.length; dl++){
+            var dline = b.dLines[dl];
+            var dx = tx;
+            for(var dc = 0; dc < dline.length; dc++){
+              ctx.fillStyle = t.dim;
+              ctx.fillText(dline[dc].ch, dx, ty);
+              dx += ctx.measureText(dline[dc].ch).width;
+            }
+            ty += m.rowDescLh;
+          }
+        }
+        y += b.h + (i < rows.blocks.length - 1 ? m.gap : 0);
+      }
+    }
+
+    /* 각주 */
+    if(slide.note){
+      y += 24 * k;
+      setFont(ctx, 400, m.note, -0.2);
+      var nLines = richLines(ctx, slide.note, maxW);
+      var maxLines = Math.max(1, Math.floor((bottomLimit - y) / m.noteLh) + 1);
+      if(nLines.length > maxLines) nLines = nLines.slice(0, maxLines);
+      drawRich(ctx, nLines, x, y, m.noteLh, t.faint, t.faint, 'left', maxW);
+    }
+
+    drawFooter(ctx, t, total);
+  }
+
+  /* ---------- CTA ---------- */
+  function drawCTA(ctx, t, slide, idx, total){
+    fullPhoto(ctx, t, slide, 'cta');
+    drawHeader(ctx, t, slide, idx, total);
+
+    var maxW = W - M_COVER * 2;
+    var tSize = 76, lines, lh;
+    for(var tries = 0; tries < 4; tries++){
+      setFont(ctx, 700, tSize, -2.6);
+      lh = tSize * 1.2;
+      lines = richLines(ctx, slide.title || '', maxW - 60);
+      if(lines.length <= 3) break;
+      tSize -= 8;
+    }
+    setFont(ctx, 400, 31, -0.4);
+    var subLines = slide.sub ? richLines(ctx, slide.sub, maxW) : [];
+
+    var pinH = 62;
+    var blockH = pinH + 26 + lines.length * lh + (subLines.length ? 30 + subLines.length * 46 : 0);
+    var startY = slide.pos === 'top' ? 174 : H - 150 - blockH;
+    startY = Math.max(160, startY);
+
+    var y = startY, x = M_COVER;
+    /* 핀 아이콘 */
+    ctx.save();
+    ctx.fillStyle = t.accent;
+    ctx.beginPath();
+    ctx.moveTo(x + 26, y);
+    ctx.bezierCurveTo(x + 11, y, x, y + 12, x, y + 26);
+    ctx.bezierCurveTo(x, y + 42, x + 26, y + 58, x + 26, y + 58);
+    ctx.bezierCurveTo(x + 26, y + 58, x + 52, y + 42, x + 52, y + 26);
+    ctx.bezierCurveTo(x + 52, y + 12, x + 41, y, x + 26, y);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = t.bg;
+    ctx.beginPath(); ctx.arc(x + 26, y + 24, 7.4, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = t.accent; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x + 26, y + 56); ctx.lineTo(x + 26, y + pinH + 2); ctx.stroke();
+    ctx.restore();
+    y += pinH + 26;
+
+    ctx.textBaseline = 'top';
+    setFont(ctx, 700, tSize, -2.6);
+    y = drawRich(ctx, lines, x, y, lh, t.ink, t.accent, 'left', maxW);
+
+    if(subLines.length){
+      y += 30;
+      setFont(ctx, 400, 31, -0.5);
+      drawRich(ctx, subLines, x, y, 46, t.sub, t.accent2, 'left', maxW);
+    }
+
+    /* 하단 출처 */
+    var noteLines = (slide.note || '').split('\n');
+    setFont(ctx, 400, 15, 0);
+    var by = H - 50;
+    ctx.textBaseline = 'alphabetic';
+    for(var i = noteLines.length - 1; i >= 0; i--){
+      spaced(ctx, noteLines[i], M_COVER, by - (noteLines.length - 1 - i) * 24, 1.8, 'left', t.dark ? 'rgba(192,180,160,.9)' : t.faint);
+    }
+    setFont(ctx, 500, 16, 0);
+    spaced(ctx, state.profile || 'by 여행쪼아', W - M_COVER, by, 1.6, 'right', t.dark ? 'rgba(192,180,160,.9)' : t.faint);
+  }
+
+  /* ---------- 그리기 진입점 ---------- */
+  function renderSlideCanvas(canvas, idx){
+    var t = THEMES[state.theme] || THEMES.editorial;
+    var s = state.slides[idx];
+    if(!s) return;
+    var ctx = canvas.getContext('2d');
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    var scale = canvas.width / W;
+    ctx.scale(scale, scale);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.lineJoin = 'round';
+
+    if(s.layout === 'cover') drawCover(ctx, t, s, idx, state.slides.length);
+    else if(s.layout === 'cta') drawCTA(ctx, t, s, idx, state.slides.length);
+    else drawBody(ctx, t, s, idx, state.slides.length);
+
+    ctx.restore();
+  }
+
+  /* =========================================================
+     1단계 → 2단계
+     ========================================================= */
+  function syncStep1(){
+    $('#subjectInput').value = state.subject;
+    $('#subInput').value = state.sub;
+    $('#pointsInput').value = state.points;
+    $('#brandInput').value = state.brand;
+    $('#profileInput').value = state.profile;
+    $('#apiKey').value = state.apiKey;
+    $$('#fieldChips .chip-btn').forEach(function(b){
+      b.setAttribute('aria-pressed', b.dataset.field === state.field ? 'true' : 'false');
+    });
+    $$('.mode').forEach(function(b){
+      b.setAttribute('aria-pressed', b.dataset.mode === state.mode ? 'true' : 'false');
+    });
+    $('#keyBox').hidden = state.mode !== 'ai';
+    $('#makeBtn').hidden = state.mode === 'ai';
+    $('#aiBtn').hidden = state.mode !== 'ai';
+  }
+
+  function parsePoints(text){
+    return String(text || '').split('\n').map(function(l){ return l.trim(); }).filter(Boolean).map(function(line){
+      var parts = line.split('|').map(function(s){ return s.trim(); });
+      if(parts.length >= 3) return row(parts[0], parts[1], parts[2]);
+      if(parts.length === 2) return row('', parts[0], parts[1]);
+      return row('', line, '');
+    });
+  }
+
+  function localStrategy(){
+    var f = FIELDS[state.field];
+    if(!state.strategy.target) state.strategy.target = f.target;
+    if(!state.strategy.change) state.strategy.change = f.change;
+    if(!state.strategy.desire) state.strategy.desire = f.desire;
+  }
+
+  function buildSlidesLocal(){
+    var f = FIELDS[state.field];
+    var pts = parsePoints(state.points);
+    var subject = state.subject || f.label;
+    var cover = makeSlide(0, {
+      kick: state.brand ? '' : f.label,
+      title: subject + '\n*' + (pts.length || 3) + '가지* 먼저 보세요',
+      sub: state.sub || '저장해 두고 필요할 때 꺼내 보세요'
+    });
+    var groups = [[], [], [], []];
+    var per = Math.ceil(pts.length / 4);
+    pts.forEach(function(p, i){ groups[Math.min(3, Math.floor(i / per))].push(p); });
+    var slides = [cover];
+    for(var i = 0; i < 4; i++){
+      var g = groups[i];
+      if(!g.length){
+        g = [row('※', '핵심 포인트를 채워 주세요', '입력 단계에서 한 줄에 하나씩 적으면 이 장에 자동으로 들어갑니다')];
+      }
+      slides.push(makeSlide(i + 1, {
+        kick: f.heads[i],
+        title: f.heads[i] + '에서\n*이건* 확인하세요',
+        rows: g
+      }));
+    }
+    slides.push(makeSlide(5, {
+      title: '저장해 두고\n다시 꺼내 보세요',
+      sub: '자세한 정리와 링크는\n*프로필 링크(@' + state.account + ')*에서!',
+      note: '정리 · ' + (state.profile || 'by 여행쪼아').replace(/^by\s*/, '')
+    }));
+    return slides;
+  }
+
+  function goStrategy(){
+    state.subject = $('#subjectInput').value.trim();
+    state.sub = $('#subInput').value.trim();
+    state.points = $('#pointsInput').value.trim();
+    state.brand = $('#brandInput').value.trim();
+    state.profile = $('#profileInput').value.trim() || 'by 여행쪼아';
+    if(!state.subject){
+      banner('step1Banner', '주제 · 상품명을 먼저 적어 주세요. 샘플을 눌러 불러와도 됩니다.', 'err');
+      $('#subjectInput').focus();
+      return;
+    }
+    banner('step1Banner', '');
+    localStrategy();
+    state.slides = [];
+    fillStrategy();
+    setStep(2);
+    return true;
+  }
+
+  function fillStrategy(){
+    $('#stTarget').value = state.strategy.target;
+    $('#stChange').value = state.strategy.change;
+    $('#stDesire').value = state.strategy.desire;
+  }
+
+  function readStrategy(){
+    state.strategy.target = $('#stTarget').value.trim();
+    state.strategy.change = $('#stChange').value.trim();
+    state.strategy.desire = $('#stDesire').value.trim();
+  }
+
+  /* =========================================================
+     Gemini
+     ========================================================= */
+  function stripFence(s){
+    return String(s || '').replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+  }
+
+  function aiCall(prompt, onOk, onErr){
+    var key = state.apiKey;
+    if(!key){ onErr('Gemini API 키를 먼저 넣어 주세요.'); return; }
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(key);
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.9, responseMimeType: 'application/json' }
+      })
+    }).then(function(res){
+      return res.json().then(function(j){ return { ok: res.ok, j: j, status: res.status }; });
+    }).then(function(r){
+      if(!r.ok){
+        var msg = (r.j && r.j.error && r.j.error.message) || ('요청 실패 (' + r.status + ')');
+        throw new Error(msg);
+      }
+      var cand = r.j.candidates && r.j.candidates[0];
+      var parts = (cand && cand.content && cand.content.parts) || [];
+      var text = parts.map(function(p){ return p.text || ''; }).join('');
+      if(!text) throw new Error('AI가 빈 응답을 보냈어요. 다시 시도해 주세요.');
+      var data;
+      try{ data = JSON.parse(stripFence(text)); }
+      catch(e){ throw new Error('AI 응답을 읽지 못했어요. 다시 시도해 주세요.'); }
+      onOk(data);
+    }).catch(function(e){
+      onErr(e && e.message ? e.message : '네트워크 오류가 났어요.');
+    });
+  }
+
+  function aiPlanPrompt(){
+    var f = FIELDS[state.field];
+    return [
+      '너는 한국 인스타그램 카드뉴스 기획자다. 아래 정보로 6장 카드뉴스를 기획해 JSON만 출력해라.',
+      '분야: ' + f.label,
+      '주제/상품: ' + (state.subject || '(없음)'),
+      '한 줄 소개: ' + (state.sub || '(없음)'),
+      '핵심 포인트: ' + (state.points || '(없음)'),
+      '프로필 표시: ' + (state.profile || 'by 여행쪼아'),
+      '규칙:',
+      '1) strategy: target(타겟 고객), change(쓰기 전 → 후 큰 변화), desire(심리적 욕구) 한 문장씩.',
+      '2) slides는 정확히 6개. 1번은 표지(title 2~3줄, sub 1~2줄), 2~5번은 핵심 정보(title 1~2줄, rows 2~3개: num은 숫자·조건·가격 등 6자 이내, title 22자 이내, desc 42자 이내, note는 필요할 때만), 6번은 CTA(title 2줄, sub에 "프로필 링크" 안내).',
+      '3) 강조할 단어는 *별표*로 감싼다. 확인되지 않은 숫자·사실은 쓰지 않는다.',
+      '4) caption은 공백 포함 120자 이내. 제휴·협찬이면 첫 줄에 ※ 고지. hashtags는 5개를 공백으로 구분한 한 줄.',
+      'JSON 스키마: {"strategy":{"target":"","change":"","desire":""},"brand":"영문 라벨","slides":[{"kick":"","title":"","sub":"","rows":[{"num":"","title":"","desc":"","tone":""}],"note":""}],"caption":"","hashtags":""}'
+    ].join('\n');
+  }
+
+  function applyAiPlan(d){
+    if(d.strategy){
+      state.strategy.target = d.strategy.target || state.strategy.target;
+      state.strategy.change = d.strategy.change || state.strategy.change;
+      state.strategy.desire = d.strategy.desire || state.strategy.desire;
+    }
+    if(d.brand) state.brand = String(d.brand).slice(0, 40);
+    var slides = (d.slides || []).slice(0, 6);
+    if(slides.length < 6) throw new Error('AI가 6장을 다 만들지 못했어요. 다시 시도해 주세요.');
+    state.slides = slides.map(function(sl, i){ return makeSlide(i, sl); });
+    if(d.caption) state.caption = String(d.caption).slice(0, 400);
+    if(d.hashtags) state.tags = String(d.hashtags).slice(0, 200);
+    fillStrategy();
+    $('#captionInput').value = state.caption;
+    $('#tagsInput').value = state.tags;
+    countCaption();
+    renderStoryboard();
+    renderPrevGrid();
+    renderEditor();
+  }
+
+  function aiPlan(){
+    if(!state.apiKey){
+      banner('step1Banner', 'Gemini API 키를 먼저 저장해 주세요. 무료 키는 Google AI Studio에서 1분이면 발급됩니다.', 'err');
+      $('#apiKey').focus();
+      return;
+    }
+    state.subject = $('#subjectInput').value.trim();
+    state.sub = $('#subInput').value.trim();
+    state.points = $('#pointsInput').value.trim();
+    state.brand = $('#brandInput').value.trim();
+    state.profile = $('#profileInput').value.trim() || 'by 여행쪼아';
+    if(!state.subject){
+      banner('step1Banner', '주제 · 상품명을 먼저 적어 주세요.', 'err');
+      $('#subjectInput').focus();
+      return;
+    }
+    var btn = $('#aiBtn');
+    var old = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '✨ 기획 중…';
+    banner('step1Banner', 'Gemini가 전략과 6장 문구를 쓰고 있어요. 10~20초 걸려요.', '');
+    aiCall(aiPlanPrompt(), function(d){
+      try{
+        applyAiPlan(d);
+        banner('step1Banner', '');
+        setStep(2);
+        toast('AI 기획 완료 — 2단계에서 다듬어 보세요');
+      }catch(e){
+        banner('step1Banner', e.message, 'err');
+      }
+    }, function(msg){
+      banner('step1Banner', 'AI 호출 실패: ' + msg + ' — 키와 네트워크를 확인하거나 ‘샘플 · 직접 모드’로 계속하세요.', 'err');
+    });
+    setTimeout(function(){ btn.disabled = false; btn.textContent = old; }, 300);
+  }
+
+  /* =========================================================
+     단계 이동
+     ========================================================= */
+  function setStep(n){
+    state.step = n;
+    $$('.panel').forEach(function(p){ p.classList.toggle('on', p.id === 'step' + n); });
+    $$('.step-btn').forEach(function(b){
+      var s = +b.dataset.step;
+      if(s === n) b.setAttribute('aria-current', 'step');
+      else b.removeAttribute('aria-current');
+      b.classList.toggle('done', s < n);
+    });
+    if(n === 2) fillStrategy();
+    if(n === 3) renderStoryboard();
+    if(n === 4){
+      if(!state.slides.length) state.slides = buildSlidesLocal();
+      renderPrevGrid();
+      renderEditor();
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  /* =========================================================
+     3단계
+     ========================================================= */
+  function stripMarks(s){ return String(s || '').replace(/\*/g, ''); }
+
+  function renderStoryboard(){
+    if(!state.slides.length) return;
+    var g = $('#sbGrid');
+    g.innerHTML = '';
+    state.slides.forEach(function(s, i){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sb';
+      b.dataset.sb = String(i);
+      b.setAttribute('aria-label', (i + 1) + '장 편집');
+      b.innerHTML =
+        '<div class="sb-top"><span class="sb-no">' + pad2(i + 1) + ' / 06</span>' +
+        '<span class="sb-kick">' + esc(s.kick || '') + '</span></div>' +
+        '<b>' + esc(stripMarks(s.title)).replace(/\n/g, '<br>') + '</b>' +
+        '<span class="sb-meta">' + (s.rows.length ? '포인트 ' + s.rows.length + '개' : (i === 0 ? '표지' : 'CTA')) +
+        (s.note ? ' · 각주' : '') + '</span>';
+      g.appendChild(b);
+    });
+    $('#captionInput').value = state.caption;
+    $('#tagsInput').value = state.tags;
+    countCaption();
+  }
+
+  function countCaption(){
+    var v = $('#captionInput').value;
+    var n = Array.from(v.replace(/\n/g, ' ')).length;
+    $('#capCount').textContent = n;
+    var warn = $('#capWarn');
+    if(n > 120){
+      warn.innerHTML = '<span class="over">' + (n - 120) + '자 초과 — 잘라 주세요</span>';
+    } else {
+      warn.textContent = n ? (120 - n) + '자 여유' : '';
+    }
+    state.caption = v;
+  }
+
+  /* =========================================================
+     4단계 — 미리보기 그리드
+     ========================================================= */
+  function renderPrevGrid(){
+    var g = $('#pvGrid');
+    g.innerHTML = '';
+    state.slides.forEach(function(s, i){
+      var d = document.createElement('div');
+      d.className = 'pv' + (i === state.active ? ' sel' : '');
+      d.dataset.pv = String(i);
+      d.innerHTML =
+        '<canvas width="' + W + '" height="' + H + '" id="cv' + i + '" role="img" aria-label="' + (i + 1) + '장 미리보기"></canvas>' +
+        '<div class="pv-bar"><span class="no">' + (i + 1) + '장</span>' +
+        '<button type="button" data-edit="' + i + '">편집</button>' +
+        '<button type="button" data-dl="' + i + '">저장</button></div>';
+      g.appendChild(d);
+    });
+    drawAll();
+  }
+
+  function drawAll(){
+    state.slides.forEach(function(_, i){
+      var c = document.getElementById('cv' + i);
+      if(c) renderSlideCanvas(c, i);
+    });
+  }
+
+  function drawOne(i){
+    var c = document.getElementById('cv' + i);
+    if(c) renderSlideCanvas(c, i);
+  }
+
+  /** 내보내기용 — 미리보기와 같은 해상도(1080×1350) */
+  function exportCanvas(i){
+    var c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    renderSlideCanvas(c, i);
+    return c;
+  }
+
+  function slug(s){
+    return String(s || 'cardnews').replace(/[^\w가-힣]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24) || 'cardnews';
+  }
+
+  function fileName(i){
+    return 'cardnews_' + slug(state.subject) + '_' + pad2(i + 1) + '.png';
+  }
+
+  function downloadSlide(i, quiet){
+    var c = exportCanvas(i);
+    var name = fileName(i);
+    if(c.toBlob){
+      c.toBlob(function(blob){
+        if(!blob){ toast('PNG를 만들지 못했어요'); return; }
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = name; a.rel = 'noopener';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 8000);
+        if(!quiet) toast((i + 1) + '장 PNG 저장 — 1080×1350');
+      }, 'image/png');
+    } else {
+      var a2 = document.createElement('a');
+      a2.href = c.toDataURL('image/png'); a2.download = name;
+      document.body.appendChild(a2); a2.click(); a2.remove();
+      if(!quiet) toast((i + 1) + '장 PNG 저장');
+    }
+  }
+
+  function downloadAll(){
+    if(!state.slides.length) return;
+    toast('6장 PNG를 순서대로 저장할게요…');
+    state.slides.forEach(function(_, i){
+      setTimeout(function(){ downloadSlide(i, i !== 0); }, i * 700);
+    });
+    setTimeout(function(){ toast('6장 저장 완료 — 다운로드 폴더를 확인하세요'); }, state.slides.length * 700 + 400);
+    banner('step4Banner', '브라우저가 “여러 파일 다운로드”를 물으면 허용해 주세요.', 'ok');
+  }
+
+  /* =========================================================
+     4단계 — 편집 패널
+     ========================================================= */
+  var refTimer = null;
+  function scheduleDraw(i){
+    clearTimeout(refTimer);
+    refTimer = setTimeout(function(){ drawOne(i); }, 140);
+  }
+
+  function renderEditor(){
+    if(!state.slides.length) return;
+    var i = state.active, s = state.slides[i];
+    var isBody = s.layout === 'body';
+    var ed = $('#editor');
+    ed.innerHTML =
+      '<div class="ed-card">' +
+        '<div class="ed-head"><b>' + (i + 1) + '장 · ' + (s.layout === 'cover' ? '표지' : s.layout === 'cta' ? '마무리 CTA' : '본문') + '</b>' +
+          '<span class="badge">1080×1350</span></div>' +
+        '<div class="ed-field"><span>문구 위치</span>' +
+          '<div class="seg" role="group" aria-label="문구 위치">' +
+            '<button type="button" data-pos="bottom" title="사진 위에 문구를 놓습니다" aria-pressed="' + (s.pos !== 'top') + '">하단</button>' +
+            '<button type="button" data-pos="top" title="사진 아래에 문구를 놓습니다 — 피사체를 가리지 않아요" aria-pressed="' + (s.pos === 'top') + '">상단</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ed-field"><span>제목 <em style="font-style:normal;color:var(--muted);font-weight:400">*강조*</em></span>' +
+          '<textarea data-f="title" rows="3">' + esc(s.title) + '</textarea></div>' +
+        (isBody
+          ? '<div class="ed-field"><span>본문 · 포인트</span><div class="rows" id="rowList">' + rowsEditorHtml(s) + '</div>' +
+              '<button class="btn btn-tiny" type="button" id="addRow" style="justify-self:start">＋ 포인트 추가</button></div>' +
+            '<div class="ed-field"><span>각주</span><textarea data-f="note" rows="2" placeholder="※ 출처·기준일 등">' + esc(s.note) + '</textarea></div>'
+          : '<div class="ed-field"><span>' + (s.layout === 'cover' ? '본문 (표지 아래 문구)' : '본문 (링크 안내)') + '</span>' +
+              '<textarea data-f="sub" rows="3">' + esc(s.sub) + '</textarea></div>' +
+            '<div class="ed-field"><span>각주 · 출처</span><textarea data-f="note" rows="2" placeholder="사진 · 출처 / 기준일">' + esc(s.note) + '</textarea></div>') +
+        '<div class="ed-field"><span>사진</span><div class="file-row">' +
+          '<label class="btn btn-tiny" for="photoInput">🖼️ 사진 올리기</label>' +
+          '<input id="photoInput" type="file" accept="image/*">' +
+          '<span class="file-name">' + esc(s.fileName || (s.img ? '사진 있음' : '없음')) + '</span>' +
+          (s.img ? '<button class="btn btn-tiny" type="button" id="photoClear">지우기</button>' : '') +
+        '</div></div>' +
+        '<div class="ed-field"><span>한 번에 다듬기</span><div class="refine">' +
+          '<button class="btn" type="button" data-refine="short">더 짧게</button>' +
+          '<button class="btn" type="button" data-refine="warm">더 따뜻하게</button>' +
+          '<button class="btn" type="button" data-refine="pro">더 전문적으로</button>' +
+          '<button class="btn" type="button" data-refine="again">다시 쓰기</button>' +
+        '</div><p class="ed-note">' + (state.apiKey ? 'Gemini 키가 있어 AI가 이 장 문구만 다시 써요.' : 'AI 키가 없으면 규칙으로 다듬어요. 키를 넣으면 훨씬 자연스러워져요.') + '</p></div>' +
+        '<button class="btn btn-primary" type="button" id="dlOne">⬇️ 이 장 다운로드</button>' +
+      '</div>' +
+      '<div class="ed-card">' +
+        '<div class="ed-head"><b>전체 진행</b><span class="badge">' + state.slides.length + '장</span></div>' +
+        '<div class="ed-note">마음에 안 드는 장은 위에서 고쳐 쓰고, 다 되면 <b>전체 다운로드</b>로 6장을 한 번에 저장하세요.</div>' +
+        '<div class="refine" style="grid-template-columns:1fr 1fr">' +
+          '<button class="btn btn-sm" type="button" data-goto="3">← 스토리보드</button>' +
+          '<button class="btn btn-sm" type="button" id="dlAll2">전체 다운로드</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function rowsEditorHtml(s){
+    if(!s.rows.length) return '<p class="ed-note">포인트가 없습니다. 아래 버튼으로 추가하세요.</p>';
+    return s.rows.map(function(r, j){
+      return '<div class="row-edit" data-row="' + j + '">' +
+        '<input class="r-num" type="text" data-rf="num" value="' + esc(r.num) + '" placeholder="0원" aria-label="' + (j + 1) + '번 포인트 숫자">' +
+        '<div class="r-tx">' +
+          '<input type="text" data-rf="title" value="' + esc(r.title) + '" placeholder="포인트 제목" aria-label="' + (j + 1) + '번 포인트 제목">' +
+          '<textarea data-rf="desc" rows="2" placeholder="설명 (선택)" aria-label="' + (j + 1) + '번 포인트 설명">' + esc(r.desc) + '</textarea>' +
+        '</div>' +
+        '<button class="del" type="button" data-delrow="' + j + '" aria-label="' + (j + 1) + '번 포인트 삭제">×</button>' +
+      '</div>';
+    }).join('');
+  }
+
+  function selectSlide(i){
+    state.active = i;
+    $$('#pvGrid .pv').forEach(function(d){ d.classList.toggle('sel', +d.dataset.pv === i); });
+    renderEditor();
+  }
+
+  /* ---------- 로컬 다듬기 ---------- */
+  function localRefine(s, mode){
+    var out = { title: s.title, sub: s.sub, rows: s.rows.map(function(r){ return row(r.num, r.title, r.desc, r.tone); }), note: s.note };
+    function cut(str, n){
+      var a = Array.from(str);
+      return a.length > n ? a.slice(0, n).join('').replace(/[\s,·]+$/, '') + '…' : str;
+    }
+    if(mode === 'short'){
+      /* 가장 센 한 줄만 남긴다 */
+      var plainTitle = String(s.title || '').replace(/\*/g, '').split('\n').filter(Boolean);
+      out.title = cut(plainTitle[0] || '', 16);
+      out.rows = out.rows.slice(0, 2).map(function(r){
+        return row(r.num, cut(String(r.title || '').replace(/\*/g, ''), 18), r.desc ? cut(r.desc, 26) : '', r.tone);
+      });
+      if(out.sub) out.sub = cut(String(out.sub).replace(/\*/g, '').split('\n')[0], 26);
+    } else if(mode === 'warm'){
+      out.title = s.title.replace(/!+/g, '').replace(/손해/g, '아쉬움');
+      out.sub = s.sub ? ('아이와 함께라면 ' + s.sub.replace(/^6세 쌍둥이맘의 /, '')) : '천천히 골라도 늦지 않아요';
+      if(out.sub.split('\n').length > 2) out.sub = out.sub.split('\n').slice(0, 2).join('\n');
+    } else if(mode === 'pro'){
+      out.title = s.title.replace(/진짜|완전|너무/g, function(m){ return m === '진짜' ? '실제' : m === '완전' ? '충분히' : '상당히'; }).replace(/!+/g, '');
+      out.sub = (s.sub || '').replace(/~/g, '').replace(/해 주세요/g, '하시면 됩니다');
+      out.rows = out.rows.map(function(r){ return row(r.num, r.title.replace(/!/g, ''), r.desc.replace(/하세요/g, '하시면 됩니다'), r.tone); });
+    } else {
+      out.title = s.title.replace(/먼저 보세요/g, '한 번에 정리').replace(/손해/g, '후회');
+      out.sub = s.sub || '저장해 두고 필요할 때 꺼내 보세요';
+      if(!s.sub) out.sub = '필요할 때 바로 꺼내 보세요';
+    }
+    return out;
+  }
+
+  function refine(mode){
+    var i = state.active, s = state.slides[i];
+    var label = { short: '더 짧게', warm: '더 따뜻하게', pro: '더 전문적으로', again: '다시 쓰기' }[mode] || '다시 쓰기';
+    var apply = function(d){
+      if(d.title) s.title = d.title;
+      if(d.kick) s.kick = d.kick;
+      if(d.sub !== undefined) s.sub = d.sub;
+      if(Array.isArray(d.rows) && d.rows.length) s.rows = d.rows.map(function(r){ return row(r.num, r.title, r.desc, r.tone); });
+      if(d.note !== undefined) s.note = d.note;
+      renderEditor();
+      drawOne(i);
+      toast(label + ' — 이 장 문구를 다듬었어요');
+    };
+    if(!state.apiKey){
+      apply(localRefine(s, mode));
+      return;
+    }
+    var prompt = [
+      '한국 인스타그램 카드뉴스 ' + (i + 1) + '장 문구를 "' + label + '" 방향으로 다시 써라. 다른 장은 건드리지 않는다.',
+      '현재 문구: ' + JSON.stringify({ kick: s.kick, title: s.title, sub: s.sub, rows: s.rows, note: s.note }),
+      '강조는 *별표*. 사실·숫자는 바꾸지 말고 표현만 다듬는다. 원래 길이의 ±20% 안에서.',
+      'JSON만 출력: {"kick":"","title":"","sub":"","rows":[{"num":"","title":"","desc":"","tone":""}],"note":""}'
+    ].join('\n');
+    toast('AI가 다듬는 중…');
+    aiCall(prompt, function(d){ apply(d); }, function(msg){
+      apply(localRefine(s, mode));
+      toast('AI 실패(' + msg + ') — 규칙으로 다듬었어요');
+    });
+  }
+
+  /* =========================================================
+     사진 · 클립보드
+     ========================================================= */
+  var imgCache = {};
+
+  function setPhoto(i, dataUrl, name){
+    var s = state.slides[i];
+    var img = new Image();
+    img.onload = function(){
+      s.img = img;
+      s.photo = dataUrl;
+      s.fileName = name || '';
+      drawOne(i);
+      renderEditor();
+      toast('사진을 넣었어요 — 위치·문구를 확인하세요');
+    };
+    img.onerror = function(){ toast('사진을 읽지 못했어요. JPG·PNG로 다시 올려 주세요.'); };
+    img.src = dataUrl;
+  }
+
+  function copyText(text){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text).then(function(){ return true; }).catch(function(){ return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  function legacyCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+    ta.remove();
+    return ok;
+  }
+
+  function captionText(){
+    var cap = $('#captionInput') ? $('#captionInput').value : state.caption;
+    var tags = $('#tagsInput') ? $('#tagsInput').value : state.tags;
+    return (cap || '').trim() + (tags ? '\n' + tags.trim() : '');
+  }
+
+  function doCopyCaption(){
+    copyText(captionText()).then(function(ok){
+      toast(ok ? '캡션과 해시태그를 복사했어요' : '복사가 막혔어요 — 캡션 칸에서 직접 선택해 주세요');
+    });
+  }
+
+  /* =========================================================
+     이벤트
+     ========================================================= */
+  function wire(){
+    /* 스텝 */
+    $$('.step-btn').forEach(function(b){
+      b.addEventListener('click', function(){ setStep(+b.dataset.step); });
+    });
+    document.addEventListener('click', function(e){
+      var g = e.target.closest('[data-goto]');
+      if(g) setStep(+g.dataset.goto);
+    });
+
+    /* 모드 */
+    $$('.mode').forEach(function(b){
+      b.addEventListener('click', function(){
+        state.mode = b.dataset.mode;
+        syncStep1();
+        if(state.mode === 'ai') $('#apiKey').focus();
+      });
+    });
+    /* 분야 */
+    $$('#fieldChips .chip-btn').forEach(function(b){
+      b.addEventListener('click', function(){
+        state.field = b.dataset.field;
+        if(!state.brand) state.brand = '';
+        syncStep1();
+      });
+    });
+    /* 키 저장 */
+    $('#keySave').addEventListener('click', function(){
+      var v = $('#apiKey').value.trim();
+      state.apiKey = v;
+      store(STORAGE.key, v || null);
+      banner('step1Banner', v ? '키를 이 브라우저에 저장했어요. 문구 생성 때만 사용됩니다.' : '키를 지웠어요.', v ? 'ok' : '');
+    });
+    $('#apiKey').addEventListener('change', function(){
+      state.apiKey = this.value.trim();
+      store(STORAGE.key, state.apiKey || null);
+    });
+
+    /* 샘플 */
+    $$('#sampleList .sample').forEach(function(b){
+      b.addEventListener('click', function(){
+        loadSample(b.dataset.sample);
+        state.active = 0;
+      });
+    });
+
+    $('#clearBtn').addEventListener('click', function(){
+      state.subject = ''; state.sub = ''; state.points = ''; state.brand = '';
+      state.strategy = { target:'', change:'', desire:'' };
+      state.slides = []; state.caption = ''; state.tags = '';
+      syncStep1();
+      banner('step1Banner', '입력을 비웠어요. 주제부터 다시 적어 보세요.', '');
+      $('#subjectInput').focus();
+    });
+
+    $('#makeBtn').addEventListener('click', goStrategy);
+    $('#aiBtn').addEventListener('click', aiPlan);
+
+    /* 2단계 */
+    ['stTarget', 'stChange', 'stDesire'].forEach(function(id){
+      $('#' + id).addEventListener('input', readStrategy);
+    });
+    $('#toStoryBtn').addEventListener('click', function(){
+      readStrategy();
+      if(!state.slides.length){
+        state.slides = buildSlidesLocal();
+      }
+      if(!state.caption) state.caption = defaultCaption();
+      if(!state.tags) state.tags = defaultTags();
+      renderStoryboard();
+      setStep(3);
+      toast('6장 스토리보드를 만들었어요');
+    });
+
+    /* 3단계 */
+    $('#sbGrid').addEventListener('click', function(e){
+      var b = e.target.closest('[data-sb]');
+      if(!b) return;
+      state.active = +b.dataset.sb;
+      setStep(4);
+      selectSlide(state.active);
+    });
+    $('#captionInput').addEventListener('input', countCaption);
+    $('#tagsInput').addEventListener('input', function(){ state.tags = this.value; });
+    $('#copyCaption2').addEventListener('click', doCopyCaption);
+    $('#toEditBtn').addEventListener('click', function(){
+      if(!state.slides.length) state.slides = buildSlidesLocal();
+      state.active = 0;
+      setStep(4);
+      selectSlide(0);
+    });
+
+    /* 테마 */
+    $('#themeRow').addEventListener('click', function(e){
+      var b = e.target.closest('[data-theme]');
+      if(!b) return;
+      state.theme = b.dataset.theme;
+      store(STORAGE.theme, state.theme);
+      $$('#themeRow .sw').forEach(function(x){
+        x.setAttribute('aria-pressed', x.dataset.theme === state.theme ? 'true' : 'false');
+      });
+      drawAll();
+    });
+
+    /* 계정 */
+    $('#acctInput').addEventListener('input', function(){
+      state.account = this.value.replace(/^@/, '').trim() || 'jjoa.stay';
+      store(STORAGE.acct, state.account);
+      scheduleDrawAll();
+    });
+    $$('[data-acct]').forEach(function(b){
+      b.addEventListener('click', function(){
+        state.account = b.dataset.acct;
+        $('#acctInput').value = state.account;
+        store(STORAGE.acct, state.account);
+        drawAll();
+      });
+    });
+
+    $('#copyCaptionBtn').addEventListener('click', doCopyCaption);
+    $('#dlAllBtn').addEventListener('click', downloadAll);
+
+    /* 미리보기 그리드 */
+    $('#pvGrid').addEventListener('click', function(e){
+      var ed = e.target.closest('[data-edit]');
+      if(ed){ selectSlide(+ed.dataset.edit); return; }
+      var dl = e.target.closest('[data-dl]');
+      if(dl){ downloadSlide(+dl.dataset.dl); return; }
+      var pv = e.target.closest('[data-pv]');
+      if(pv) selectSlide(+pv.dataset.pv);
+    });
+
+    /* 편집 패널 */
+    $('#editor').addEventListener('click', function(e){
+      var pos = e.target.closest('[data-pos]');
+      if(pos){
+        var s = state.slides[state.active];
+        s.pos = pos.dataset.pos;
+        $$('#editor [data-pos]').forEach(function(x){
+          x.setAttribute('aria-pressed', x.dataset.pos === s.pos ? 'true' : 'false');
+        });
+        drawOne(state.active);
+        return;
+      }
+      var rf = e.target.closest('[data-refine]');
+      if(rf){ refine(rf.dataset.refine); return; }
+      var del = e.target.closest('[data-delrow]');
+      if(del){
+        var sl = state.slides[state.active];
+        sl.rows.splice(+del.dataset.delrow, 1);
+        renderEditor(); drawOne(state.active);
+        return;
+      }
+      if(e.target.id === 'addRow'){
+        var sl2 = state.slides[state.active];
+        sl2.rows.push(row('', '', ''));
+        renderEditor(); drawOne(state.active);
+        return;
+      }
+      if(e.target.id === 'dlOne'){ downloadSlide(state.active); return; }
+      if(e.target.id === 'dlAll2'){ downloadAll(); return; }
+      if(e.target.id === 'photoClear'){
+        var sl3 = state.slides[state.active];
+        sl3.img = null; sl3.photo = null; sl3.fileName = '';
+        drawOne(state.active); renderEditor();
+        toast('사진을 지웠어요');
+        return;
+      }
+    });
+
+    $('#editor').addEventListener('input', function(e){
+      var i = state.active, s = state.slides[i];
+      var f = e.target.dataset.f;
+      if(f){
+        s[f] = e.target.value;
+        scheduleDraw(i);
+        return;
+      }
+      var rf = e.target.dataset.rf;
+      if(rf){
+        var wrapEl = e.target.closest('[data-row]');
+        var j = +wrapEl.dataset.row;
+        s.rows[j][rf] = e.target.value;
+        scheduleDraw(i);
+      }
+    });
+
+    $('#editor').addEventListener('change', function(e){
+      if(e.target.id !== 'photoInput') return;
+      var file = e.target.files && e.target.files[0];
+      if(!file) return;
+      if(file.size > 12 * 1024 * 1024){ toast('12MB 이하 사진만 올릴 수 있어요'); return; }
+      var fr = new FileReader();
+      fr.onload = function(){ setPhoto(state.active, fr.result, file.name); };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  var drawAllTimer = null;
+  function scheduleDrawAll(){
+    clearTimeout(drawAllTimer);
+    drawAllTimer = setTimeout(drawAll, 200);
+  }
+
+  function defaultCaption(){
+    var s = state.subject || '이번 주제';
+    return (s + ' 핵심만 정리했어요. 저장해 두고 필요할 때 꺼내 보세요 📌').slice(0, 118);
+  }
+  function defaultTags(){
+    var f = FIELDS[state.field];
+    var base = state.subject ? '#' + state.subject.replace(/\s+/g, '') : '#카드뉴스';
+    return [base, '#' + f.label.replace(/[\s·]+/g, ''), '#정보정리', '#저장각', '#여행쪼아'].join(' ');
+  }
+
+  /* =========================================================
+     시작
+     ========================================================= */
+  function init(){
+    var k = read(STORAGE.key);
+    if(k) state.apiKey = k;
+    var th = read(STORAGE.theme);
+    if(th && THEMES[th]) state.theme = th;
+    var ac = read(STORAGE.acct);
+    if(ac) state.account = ac;
+
+    $$('#themeRow .sw').forEach(function(x){
+      x.setAttribute('aria-pressed', x.dataset.theme === state.theme ? 'true' : 'false');
+    });
+    $('#acctInput').value = state.account;
+    syncStep1();
+    wire();
+
+    /* 첫 방문: 소노캄 경주 샘플로 시작 (버튼으로 다시 불러올 수 있음) */
+    loadSample('sonokam');
+    state.mode = 'manual';
+    syncStep1();
+
+    if(!state.caption) state.caption = defaultCaption();
+    if(!state.tags) state.tags = defaultTags();
+    renderStoryboard();
+    renderPrevGrid();
+    renderEditor();
+
+    if(document.fonts && document.fonts.ready){
+      document.fonts.ready.then(function(){
+        drawAll();
+        if(state.step === 4) drawAll();
+      });
+    }
+    window.addEventListener('load', function(){ drawAll(); });
+  }
+
+  /* 테스트용 노출 */
+  window.CardNews = {
+    state: state,
+    setStep: setStep,
+    render: drawAll,
+    exportCanvas: exportCanvas,
+    downloadSlide: downloadSlide,
+    loadSample: loadSample,
+    buildSlidesLocal: buildSlidesLocal,
+    captionText: captionText,
+    themes: THEMES
+  };
+
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>

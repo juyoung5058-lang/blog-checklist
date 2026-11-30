@@ -361,7 +361,7 @@
     *{ transition:none !important; animation:none !important; }
   }
 
-  /* ---------- shared 2-tab navigation (체크리스트 ⇄ 키워드 분석기) ---------- */
+  /* ---------- shared 3-tab navigation (체크리스트 ⇄ 황금키워드 ⇄ 카드뉴스) ---------- */
   .sitebar{
     position:sticky; top:0; z-index:60;
     background:rgba(246,242,234,.93);
@@ -370,11 +370,11 @@
     border-bottom:1px solid var(--line-2);
   }
   .sitebar-in{
-    max-width:760px; margin:0 auto; padding:10px 18px;
+    max-width:1000px; margin:0 auto; padding:10px 18px;
     display:flex; flex-wrap:wrap; gap:8px; align-items:stretch;
   }
   .tab{
-    flex:1 1 150px;
+    flex:1 1 120px;
     display:inline-flex; align-items:center; justify-content:center; gap:8px;
     min-height:44px; padding:9px 16px;
     border:1px solid var(--line); border-radius:999px;
@@ -398,9 +398,9 @@
   }
   .tab[aria-current="page"]:hover{ background:var(--green-2); border-color:var(--green-2); color:#fff; }
   @media (max-width:400px){
-    .sitebar-in{ padding:9px 12px; gap:6px; }
-    .tab{ font-size:12.5px; padding:8px 10px; gap:6px; }
-    .tab .tab-ico{ font-size:14px; }
+    .sitebar-in{ padding:9px 12px; gap:5px; }
+    .tab{ font-size:11.5px; padding:7px 7px; gap:4px; flex:1 1 88px; }
+    .tab .tab-ico{ font-size:13px; }
   }
   @media (prefers-reduced-motion: reduce){ .tab{ transition:none; } }
 </style>
@@ -408,8 +408,9 @@
 <body>
 <nav class="sitebar" aria-label="블로그 도구 선택">
   <div class="sitebar-in">
-    <a class="tab" href="./index.html" aria-current="page"><span class="tab-ico" aria-hidden="true">✅</span>발행 전 체크리스트</a>
-    <a class="tab" href="./keyword.html"><span class="tab-ico" aria-hidden="true">🔍</span>황금키워드 분석기</a>
+    <a class="tab" href="./index.html" aria-current="page"><span class="tab-ico" aria-hidden="true">📋</span>체크리스트</a>
+    <a class="tab" href="./keyword.html"><span class="tab-ico" aria-hidden="true">🔍</span>황금키워드</a>
+    <a class="tab" href="./cardnews.html"><span class="tab-ico" aria-hidden="true">🎨</span>카드뉴스</a>
   </div>
 </nav>
 <div class="wrap">
