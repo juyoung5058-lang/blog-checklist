@@ -1,0 +1,835 @@
+{
+ "version": 1,
+ "updated_at": "2026-12-02T07:35:00+09:00",
+ "collected_note": "2026-12-02 07:10~07:35 조회 · 네이버 블로그(cute816) 기준 · 블로그 배송형만",
+ "sources": {
+  "cloudreview": {
+   "name": "클라우드리뷰",
+   "ok": true,
+   "count": 1
+  },
+  "tqueens": {
+   "name": "택배의여왕",
+   "ok": true,
+   "count": 10
+  },
+  "reviewplace": {
+   "name": "리뷰플레이스",
+   "ok": true,
+   "count": 12
+  },
+  "revu": {
+   "name": "레뷰",
+   "ok": true,
+   "count": 1
+  },
+  "dinnerqueen": {
+   "name": "디너의여왕",
+   "ok": true,
+   "count": 2
+  }
+ },
+ "categories": [
+  {
+   "id": "kids",
+   "name": "육아/키즈"
+  },
+  {
+   "id": "food",
+   "name": "식품"
+  },
+  {
+   "id": "beauty",
+   "name": "뷰티"
+  },
+  {
+   "id": "life",
+   "name": "생활/기타"
+  }
+ ],
+ "campaigns": [
+  {
+   "id": "cr-260216",
+   "site": "cloudreview",
+   "category": "kids",
+   "title": "[유아] 녹용 분말스틱 SET",
+   "brand": "클라우드리뷰",
+   "provide": "녹용 분말스틱 2스틱",
+   "price": 25000,
+   "price_stated": true,
+   "deadline": "2026-12-13",
+   "announce": "2026-12-14",
+   "review": "12/15~12/24",
+   "applicants": 3,
+   "quota": 50,
+   "effort": 4,
+   "mission": "블로그 리뷰 · 공정위 배너 코드 등록 필수",
+   "tags": [
+    "모집 50명",
+    "무경쟁"
+   ],
+   "notes": [
+    "공정위 배너 코드 등록 필수 — 스크린샷 인정 안 됨",
+    "제품 섭취법·권장량 촬영본 필수",
+    "금지 키워드: 효과·효능 / 영양제 / 약·질병명",
+    "AI 사용 금지(사진·영상·원고 전부)",
+    "특별 자격 조건 없음(다른 유아 공고의 자녀 고민 조건 없음)",
+    "무료 배송형 · 선구매 없음"
+   ],
+   "url": "https://cloudreview.co.kr/campaign/detail/260216",
+   "fit": 1,
+   "curated": true,
+   "site_name": "클라우드리뷰"
+  },
+  {
+   "id": "tq-1674017",
+   "site": "tqueens",
+   "category": "food",
+   "title": "[제라진컴퍼니] 심플리프로즌 감태바질페스토 10차",
+   "brand": "심플리프로즌",
+   "provide": "감태바질페스토 36g×5입 + 1회용 파우치 5입",
+   "deadline": "2026-12-06",
+   "announce": "2026-12-07",
+   "review": "12/08~12/22",
+   "applicants": 131,
+   "quota": 45,
+   "effort": 4,
+   "mission": "블로그 · 800자↑ · 사진 15장↑ · 영상 1개 · 배너/링크",
+   "tags": [
+    "모집 45명",
+    "아이 반찬"
+   ],
+   "notes": [
+    "800자↑ · 사진 15장↑ · 영상 1개 · 배너·구매처 링크 필수",
+    "리뷰에 '택배의여왕 통해 제공받음' 문구 필요",
+    "제목·본문에 심플리프로즌·간편요리·감태바질페스토·집밥 레시피 3~5회",
+    "네이버 지도 삽입 필수",
+    "무료 배송형 · 선구매 없음"
+   ],
+   "url": "https://tqueens.net/taste/1674017",
+   "price": null,
+   "price_stated": false,
+   "fit": 1,
+   "curated": true,
+   "site_name": "택배의여왕"
+  },
+  {
+   "id": "rp-324419",
+   "site": "reviewplace",
+   "category": "beauty",
+   "title": "[블로그] 비밸런스 파인애플 버블링 클렌저",
+   "brand": "비밸런스",
+   "provide": "파인애플 버블링 클렌저 1개",
+   "deadline": "2026-12-09",
+   "announce": "2026-12-10",
+   "review": "12/11~12/22",
+   "applicants": 76,
+   "quota": 35,
+   "effort": 4,
+   "mission": "블로그 · 1,000자↑ · 사진 15장↑ · 짧은 영상 1개",
+   "tags": [
+    "모집 35명",
+    "리뷰플레이스 로그인됨"
+   ],
+   "notes": [
+    "1,000자↑ · 사진 15장↑ · 짧은 영상 1개",
+    "젤→미세버블 제형 변화 컷 2장↑ + 영상 필수",
+    "사용 전/후 피부 비교 컷 필수",
+    "제목에 브랜드명·키워드·추천 조합, 쿠팡 판매처 URL·해시태그 기재",
+    "무료 배송형 · 선구매 없음"
+   ],
+   "url": "https://www.reviewplace.co.kr/pr/?id=324419",
+   "price": null,
+   "price_stated": false,
+   "fit": 1,
+   "curated": true,
+   "site_name": "리뷰플레이스"
+  },
+  {
+   "id": "rp-324433",
+   "site": "reviewplace",
+   "category": "kids",
+   "title": "[블로그] 문제를 향한 즐거운 도전! 우리 아이를 위한 플립박스",
+   "brand": "플립박스",
+   "provide": "플립박스(산부인과의사·치과의사 중 택1) 1개 · 5세 이상",
+   "deadline": "2026-12-07",
+   "announce": "2026-12-08",
+   "review": "12/09~12/22",
+   "applicants": 51,
+   "quota": 10,
+   "effort": 4,
+   "mission": "블로그 · 1,000자↑ · 사진 15장↑ · 영상",
+   "tags": [
+    "6세 쌍둥이 가능",
+    "5세 이상"
+   ],
+   "notes": [
+    "1,000자↑ · 사진 15장↑ · 영상 1개",
+    "하단 링크 문구 삽입(선정 리뷰어 안내 참고)",
+    "'흉내내기 직업체험'이 아니라 문제해결력 강조",
+    "5세 이상 — 6세 쌍둥이 둘 다 가능",
+    "무료 배송형 · 선구매 없음"
+   ],
+   "url": "https://www.reviewplace.co.kr/pr/?id=324433",
+   "price": null,
+   "price_stated": false,
+   "fit": 1,
+   "curated": true,
+   "site_name": "리뷰플레이스"
+  },
+  {
+   "id": "tq-1677327",
+   "site": "tqueens",
+   "category": "kids",
+   "title": "[누리엠키] 고리손수건 0차",
+   "brand": "누리엠키",
+   "provide": "40수 고리손수건 6장(자동차·탈것 자수)",
+   "price": 25800,
+   "price_stated": true,
+   "deadline": "2026-12-07",
+   "announce": "2026-12-08",
+   "review": "12/09~12/23",
+   "applicants": 73,
+   "quota": 10,
+   "effort": 4,
+   "mission": "블로그 · 800자↑ · 사진 15장↑ · 영상 1개 · 배너/링크",
+   "tags": [
+    "등원용",
+    "주방용"
+   ],
+   "notes": [
+    "800자↑ · 사진 15장↑ · 영상 1개 · 배너·구매처 링크 필수",
+    "키워드: 손수건 · 고리손수건 · 자동차수건세트",
+    "아이들 등원용·주방 손수건으로 실사용 가능한 구성",
+    "무료 배송형 · 선구매 없음"
+   ],
+   "url": "https://tqueens.net/taste/1677327",
+   "fit": 1,
+   "curated": true,
+   "site_name": "택배의여왕"
+  },
+  {
+   "id": "rp-324587",
+   "site": "reviewplace",
+   "category": "food",
+   "title": "[블로그] 앗차차 알파CD와 브로멜라인으로 식후루틴 만드세요!",
+   "brand": "앗차차",
+   "provide": "앗차차 알파CD+브로멜라인 1box",
+   "deadline": "2026-12-08",
+   "announce": "2026-12-09",
+   "review": "12/10~12/27",
+   "applicants": 32,
+   "quota": 10,
+   "effort": 4,
+   "mission": "블로그 · 1,000자↑ · 사진 15장↑ · 영상 1개",
+   "tags": [
+    "AI 금지"
+   ],
+   "notes": [
+    "1,000자↑ · 사진 15장↑ · 영상 1개",
+    "언박싱·음식에 뿌려먹는 컷·섭취 후기 필수",
+    "건강기능식품 아님 — 효능·질병 표현 금지",
+    "AI가 티나는 글 작성 금지",
+    "무료 배송형 · 선구매 없음"
+   ],
+   "url": "https://www.reviewplace.co.kr/pr/?id=324587",
+   "price": null,
+   "price_stated": false,
+   "fit": 1,
+   "curated": true,
+   "site_name": "리뷰플레이스"
+  },
+  {
+   "id": "tq-1677178",
+   "site": "tqueens",
+   "category": "food",
+   "title": "[성산봄] 제주 향당근호박죽 18차",
+   "brand": "성산봄",
+   "provide": "제주 향당근호박죽 500g×2팩",
+   "deadline": "2026-12-07",
+   "announce": "2026-12-08",
+   "review": "12/09~12/23",
+   "applicants": 74,
+   "quota": 10,
+   "effort": 4,
+   "mission": "블로그 · 800자↑ · 사진 15장↑ · 영상 1개 · 배너/링크",
+   "tags": [
+    "아이 간식"
+   ],
+   "notes": [
+    "800자↑ · 사진 15장↑ · 영상 1개 · 배너·구매처 링크 필수",
+    "패키지→데우는 과정→그릇에 담긴 컷→시식 흐름 촬영",
+    "무료 배송형 · 선구매 없음"
+   ],
+   "url": "https://tqueens.net/taste/1677178",
+   "price": null,
+   "price_stated": false,
+   "fit": 1,
+   "curated": true,
+   "site_name": "택배의여왕"
+  },
+  {
+   "id": "revu-1446440",
+   "site": "revu",
+   "category": "food",
+   "title": "[잇메이트] 소프트 닭가슴살 3종",
+   "brand": "잇메이트",
+   "provide": "소프트 닭가슴살 혼합 6팩(오리지널·훈제·탄두리 각 2팩)",
+   "deadline": "2026-12-06",
+   "announce": "2026-12-08",
+   "review": "12/09~12/15(결과 12/17)",
+   "applicants": 920,
+   "quota": 40,
+   "effort": 4,
+   "mission": "블로그 · 1,000자↑ · 사진 15장↑ · GIF/영상 10초↑",
+   "tags": [
+    "경쟁 23:1"
+   ],
+   "notes": [
+    "1,000자↑ · 사진 15장↑ · GIF/영상 10초↑ · 판매처 링크",
+    "브랜드명 '랭킹닭컴' 오타 금지, 슬로건 1회 이상",
+    "AI 생성 금지",
+    "920명 신청 / 40명 모집 — 경쟁이 가장 셈",
+    "무료 배송형 · 선구매 없음"
+   ],
+   "url": "https://www.revu.net/campaign/1446440",
+   "price": null,
+   "price_stated": false,
+   "fit": 1,
+   "curated": true,
+   "site_name": "레뷰"
+  },
+  {
+   "id": "rp-324327",
+   "site": "reviewplace",
+   "category": "life",
+   "title": "[블로그] 케이리얼 착붙 단열패드 추천",
+   "brand": "케이리얼",
+   "provide": "착붙 단열패드 4매(2매입×2) + 암막패드 2매(벨크로 24개 포함)",
+   "deadline": "2026-12-03",
+   "announce": "2026-12-04",
+   "review": "12/05~12/16",
+   "applicants": 138,
+   "quota": 50,
+   "effort": 4,
+   "mission": "블로그 · 1,000자↑ · 사진 15장↑ · 동영상",
+   "tags": [
+    "모집 50명",
+    "겨울 단열"
+   ],
+   "notes": [
+    "1,000자↑ · 사진 15장↑ · 동영상 첨부",
+    "오늘 조회 기준 경쟁 2.8:1 · 내일(12/03) 마감",
+    "무료 배송형 · 선구매 없음"
+   ],
+   "url": "https://www.reviewplace.co.kr/pr/?id=324327",
+   "price": null,
+   "price_stated": false,
+   "fit": 1,
+   "curated": true,
+   "site_name": "리뷰플레이스"
+  },
+  {
+   "id": "rp-324307",
+   "site": "reviewplace",
+   "category": "food",
+   "title": "[블로그] 프로뉴트리션 듀얼플랜 다이어트 유산균!",
+   "brand": "프로뉴트리션",
+   "provide": "듀얼플랜 다이어트 유산균 1box",
+   "deadline": "2026-12-03",
+   "announce": "2026-12-04",
+   "review": "12/05~12/20",
+   "applicants": 119,
+   "quota": 30,
+   "effort": 4,
+   "mission": "블로그 · 사진 7~8장↑ · 움짤/영상 2개↑",
+   "tags": [
+    "모집 30명"
+   ],
+   "notes": [
+    "제목에 [여배우유산균] 필수, 제품명은 '듀얼플랜 유산균'으로 표기",
+    "사진 7~8장 이상 + 움짤·영상 2개 이상",
+    "질병 예방·치료 표현 금지, 필터·보정 금지",
+    "12/03 마감",
+    "무료 배송형 · 선구매 없음"
+   ],
+   "url": "https://www.reviewplace.co.kr/pr/?id=324307",
+   "price": null,
+   "price_stated": false,
+   "fit": 1,
+   "curated": true,
+   "site_name": "리뷰플레이스"
+  },
+  {
+   "id": "rp-323935",
+   "site": "reviewplace",
+   "category": "beauty",
+   "title": "[블로그] 바쿠불렛 링클케어 벨벳 크림 (3차)",
+   "brand": "바쿠불렛",
+   "provide": "링클케어 벨벳 크림 1개",
+   "deadline": "2026-12-08",
+   "announce": "2026-12-09",
+   "review": "12/10~12/20",
+   "applicants": 36,
+   "quota": 10,
+   "effort": 4,
+   "mission": "블로그 · 1,000자↑ · 사진 15장↑ · 영상",
+   "tags": [
+    "경쟁 3.6:1"
+   ],
+   "notes": [
+    "1,000자↑ · 사진 15장↑ · 영상 1개",
+    "화장품법 제13조 — 기능성 오인 표현 주의",
+    "리뷰 6개월 전체공개 유지, 제품 양도·판매 금지",
+    "무료 배송형 · 선구매 없음"
+   ],
+   "url": "https://www.reviewplace.co.kr/pr/?id=323935",
+   "price": null,
+   "price_stated": false,
+   "fit": 1,
+   "curated": true,
+   "site_name": "리뷰플레이스"
+  },
+  {
+   "id": "rp-324412",
+   "site": "reviewplace",
+   "category": "beauty",
+   "title": "[블로그] 예얼두피에센스",
+   "brand": "예얼",
+   "provide": "예얼두피에센스 300ml 1개",
+   "deadline": "2026-12-09",
+   "announce": "2026-12-10",
+   "review": "12/11~12/22",
+   "applicants": 134,
+   "quota": 20,
+   "effort": 4,
+   "mission": "블로그 · 1,000자↑ · 사진 15장↑ · 영상",
+   "tags": [
+    "모집 20명"
+   ],
+   "notes": [
+    "1,000자↑ · 사진 15장↑ · 영상 1개",
+    "두피 열감·정수리 냄새 소구점 안내",
+    "무료 배송형 · 선구매 없음"
+   ],
+   "url": "https://www.reviewplace.co.kr/pr/?id=324412",
+   "price": null,
+   "price_stated": false,
+   "fit": 1,
+   "curated": true,
+   "site_name": "리뷰플레이스"
+  },
+  {
+   "id": "rp-324528",
+   "site": "reviewplace",
+   "category": "food",
+   "title": "[블로그] 쉼프레소 배론 스피아민트 허브티 티백",
+   "brand": "쉼프레소",
+   "provide": "배론 스피아민트 허브티 티백 10T",
+   "deadline": "2026-12-08",
+   "announce": "2026-12-09",
+   "review": "12/10~12/27",
+   "applicants": 105,
+   "quota": 20,
+   "effort": 4,
+   "mission": "블로그 · 사진 15장↑ · 영상/움짤 1건",
+   "tags": [
+    "무카페인",
+    "여성 웰니스"
+   ],
+   "notes": [
+    "사진 15장↑ + 영상·움짤 1건 포함",
+    "제목에 제목 키워드 + 업체명 조합",
+    "여성 웰니스 타깃 — PMS·무카페인 소구",
+    "무료 배송형 · 선구매 없음"
+   ],
+   "url": "https://www.reviewplace.co.kr/pr/?id=324528",
+   "price": null,
+   "price_stated": false,
+   "fit": 1,
+   "curated": true,
+   "site_name": "리뷰플레이스"
+  },
+  {
+   "id": "rp-324542",
+   "site": "reviewplace",
+   "category": "kids",
+   "title": "[블로그] KC 인증으로 믿고 쓰는 아기 보니햇",
+   "brand": "포네 꼬모",
+   "provide": "보니햇 1개 + 헤어핀 1세트(색상 랜덤)",
+   "deadline": "2026-12-08",
+   "announce": "2026-12-09",
+   "review": "12/10~12/27",
+   "applicants": 148,
+   "quota": 5,
+   "effort": 4,
+   "mission": "블로그 · 사진 15장↑ · 영상/움짤 2개↑",
+   "tags": [
+    "아기 모자",
+    "경쟁 29.6:1"
+   ],
+   "notes": [
+    "사진 15장↑ + 영상·움짤 2개↑",
+    "아이 착용 정면·측면·뒷모습, 외출·산책 컷 필수",
+    "착용 아이 머리둘레·색상·사이즈 기재",
+    "신생아 사이즈도 있음 — 6세에겐 사이즈 확인 필요",
+    "무료 배송형 · 선구매 없음"
+   ],
+   "url": "https://www.reviewplace.co.kr/pr/?id=324542",
+   "price": null,
+   "price_stated": false,
+   "fit": 1,
+   "curated": true,
+   "site_name": "리뷰플레이스"
+  },
+  {
+   "id": "rp-324546",
+   "site": "reviewplace",
+   "category": "kids",
+   "title": "[멀티리뷰] 쁘띠라뺑 루카스 원목아동침대",
+   "brand": "쁘띠라뺑",
+   "provide": "루카스 원목아동침대(고무나무) + 컴포트폼매트리스SS + 안전가드 2개",
+   "price": 300000,
+   "price_stated": false,
+   "deadline": "2026-12-13",
+   "announce": "2026-12-14",
+   "review": "12/15~12/29",
+   "applicants": 77,
+   "quota": 5,
+   "effort": 5,
+   "mission": "블로그 1개 + 인스타 릴스 1개 (총 2개 등록)",
+   "tags": [
+    "아동침대",
+    "릴스 필수"
+   ],
+   "notes": [
+    "블로그 리뷰 1개 + 인스타 릴스 1개 = 총 2개 등록",
+    "아이와 함께 풀샷·클로즈업 촬영",
+    "셀링포인트 + 침대 고민 질문 답변 4개 이상",
+    "색상 선택 불가(크림화이트), 매트리스SS·안전가드 2개 포함",
+    "무료 배송형 · 선구매 없음"
+   ],
+   "url": "https://www.reviewplace.co.kr/pr/?id=324546",
+   "fit": 1,
+   "curated": true,
+   "site_name": "리뷰플레이스"
+  },
+  {
+   "id": "rp-324383",
+   "site": "reviewplace",
+   "category": "beauty",
+   "title": "[블로그] 노바덤 펩타이드테라피 프로리졸빙 세럼",
+   "brand": "노바덤",
+   "provide": "펩타이드테라피 프로리졸빙 세럼 1개",
+   "deadline": "2026-12-07",
+   "announce": "2026-12-08",
+   "review": "12/09~12/22",
+   "applicants": 80,
+   "quota": 5,
+   "effort": 4,
+   "mission": "블로그 · 사진 15장↑ · 동영상 1개↑",
+   "tags": [
+    "경쟁 16:1",
+    "비포애프터"
+   ],
+   "notes": [
+    "'트러블세럼' 제목·본문 3회 이상",
+    "비포·애프터 사진 필수",
+    "사진 15장↑ + 동영상 1개↑",
+    "무료 배송형 · 선구매 없음"
+   ],
+   "url": "https://www.reviewplace.co.kr/pr/?id=324383",
+   "price": null,
+   "price_stated": false,
+   "fit": 1,
+   "curated": true,
+   "site_name": "리뷰플레이스"
+  },
+  {
+   "id": "rp-324317",
+   "site": "reviewplace",
+   "category": "life",
+   "title": "[블로그] 무타공 도어스토퍼로 간편하게 힙톡하세요~!",
+   "brand": "매그니토",
+   "provide": "무타공 도어스토퍼 힙톡(자동형, 색상 랜덤) 1개",
+   "deadline": "2026-12-07",
+   "announce": "2026-12-08",
+   "review": "12/09~12/22",
+   "applicants": 113,
+   "quota": 2,
+   "effort": 4,
+   "mission": "블로그 · 사진 15장↑ · 짧은 영상/GIF",
+   "tags": [
+    "모집 2명",
+    "경쟁 56:1"
+   ],
+   "notes": [
+    "모집 2명에 113명 신청 — 이번 목록에서 경쟁이 가장 셈",
+    "사진 15장↑ + 짧은 영상·GIF 필수(부착·발로 누르는 장면)",
+    "제목에 '4세대힙톡' 포함, 정품 제조사·유사품 주의 어필",
+    "무료 배송형 · 선구매 없음"
+   ],
+   "url": "https://www.reviewplace.co.kr/pr/?id=324317",
+   "price": null,
+   "price_stated": false,
+   "fit": 1,
+   "curated": true,
+   "site_name": "리뷰플레이스"
+  },
+  {
+   "id": "tq-1674022",
+   "site": "tqueens",
+   "category": "food",
+   "title": "[로컬스톡] 유기농 잡곡 4종 2차",
+   "brand": "로컬스톡",
+   "provide": "찰보리쌀 + 혼합곡 + 약콩 + 차수수",
+   "deadline": "2026-12-06",
+   "announce": "2026-12-07",
+   "review": "12/08~12/22",
+   "applicants": 250,
+   "quota": 20,
+   "effort": 4,
+   "mission": "블로그 · 800자↑ · 사진 15장↑ · 영상 1개",
+   "tags": [
+    "모집 20명"
+   ],
+   "notes": [
+    "800자↑ · 사진 15장↑ · 영상 1개 · 배너·구매처 링크 필수",
+    "무료 배송형 · 선구매 없음"
+   ],
+   "url": "https://tqueens.net/taste/1674022",
+   "price": null,
+   "price_stated": false,
+   "fit": 1,
+   "curated": true,
+   "site_name": "택배의여왕"
+  },
+  {
+   "id": "tq-1661075",
+   "site": "tqueens",
+   "category": "beauty",
+   "title": "[에코브릭] 샴푸바 그린 스타터 키트 46차",
+   "brand": "에코브릭",
+   "provide": "에코브릭 그린 스타터 키트",
+   "deadline": "2026-12-06",
+   "announce": "2026-12-07",
+   "review": "12/08~12/22",
+   "applicants": 159,
+   "quota": 20,
+   "effort": 4,
+   "mission": "블로그 · 800자↑ · 사진 15장↑ · 영상 1개",
+   "tags": [
+    "모집 20명"
+   ],
+   "notes": [
+    "800자↑ · 사진 15장↑ · 영상 1개 · 배너·구매처 링크 필수",
+    "무료 배송형 · 선구매 없음"
+   ],
+   "url": "https://tqueens.net/taste/1661075",
+   "price": null,
+   "price_stated": false,
+   "fit": 1,
+   "curated": true,
+   "site_name": "택배의여왕"
+  },
+  {
+   "id": "tq-1674021",
+   "site": "tqueens",
+   "category": "food",
+   "title": "[은채맘도라지청] 수제도라지청 4차",
+   "brand": "은채맘도라지청",
+   "provide": "수제도라지청 270g",
+   "price": 41900,
+   "price_stated": true,
+   "deadline": "2026-12-06",
+   "announce": "2026-12-07",
+   "review": "12/08~12/22",
+   "applicants": 160,
+   "quota": 20,
+   "effort": 4,
+   "mission": "블로그 · 800자↑ · 사진 15장↑ · 영상 1개",
+   "tags": [
+    "모집 20명"
+   ],
+   "notes": [
+    "800자↑ · 사진 15장↑ · 영상 1개 · 배너·구매처 링크 필수",
+    "안내 문구 복사·붙여넣기 금지 — 본인 말투로",
+    "무료 배송형 · 선구매 없음"
+   ],
+   "url": "https://tqueens.net/taste/1674021",
+   "fit": 1,
+   "curated": true,
+   "site_name": "택배의여왕"
+  },
+  {
+   "id": "tq-1677183",
+   "site": "tqueens",
+   "category": "food",
+   "title": "[성산봄] 제주 소고기 고사리죽 16차",
+   "brand": "성산봄",
+   "provide": "제주 소고기 고사리죽 500g×2팩",
+   "deadline": "2026-12-07",
+   "announce": "2026-12-08",
+   "review": "12/09~12/23",
+   "applicants": 74,
+   "quota": 10,
+   "effort": 4,
+   "mission": "블로그 · 800자↑ · 사진 15장↑ · 영상 1개",
+   "tags": [
+    "아이 식사"
+   ],
+   "notes": [
+    "800자↑ · 사진 15장↑ · 영상 1개 · 배너·구매처 링크 필수",
+    "무료 배송형 · 선구매 없음"
+   ],
+   "url": "https://tqueens.net/taste/1677183",
+   "price": null,
+   "price_stated": false,
+   "fit": 1,
+   "curated": true,
+   "site_name": "택배의여왕"
+  },
+  {
+   "id": "tq-1677218",
+   "site": "tqueens",
+   "category": "food",
+   "title": "[성산봄] 제주 프리미엄 죽 선물세트 10차",
+   "brand": "성산봄",
+   "provide": "제주 프리미엄 죽 선물세트 6종(10팩)",
+   "deadline": "2026-12-07",
+   "announce": "2026-12-08",
+   "review": "12/09~12/23",
+   "applicants": 134,
+   "quota": 10,
+   "effort": 4,
+   "mission": "블로그 · 800자↑ · 사진 15장↑ · 영상 1개",
+   "tags": [
+    "선물세트"
+   ],
+   "notes": [
+    "800자↑ · 사진 15장↑ · 영상 1개 · 배너·구매처 링크 필수",
+    "무료 배송형 · 선구매 없음"
+   ],
+   "url": "https://tqueens.net/taste/1677218",
+   "price": null,
+   "price_stated": false,
+   "fit": 1,
+   "curated": true,
+   "site_name": "택배의여왕"
+  },
+  {
+   "id": "tq-1677152",
+   "site": "tqueens",
+   "category": "food",
+   "title": "[대전F&B] 산타마을 맥주 세트 9차",
+   "brand": "대전F&B",
+   "provide": "산타마을 수제맥주세트 500ml 4종 1세트",
+   "deadline": "2026-12-07",
+   "announce": "2026-12-08",
+   "review": "12/09~12/23",
+   "applicants": 101,
+   "quota": 10,
+   "effort": 4,
+   "mission": "블로그 · 800자↑ · 사진 15장↑ · 영상 1개",
+   "tags": [
+    "겨울 시즌"
+   ],
+   "notes": [
+    "800자↑ · 사진 15장↑ · 영상 1개 · 배너·구매처 링크 필수",
+    "무료 배송형 · 선구매 없음"
+   ],
+   "url": "https://tqueens.net/taste/1677152",
+   "price": null,
+   "price_stated": false,
+   "fit": 1,
+   "curated": true,
+   "site_name": "택배의여왕"
+  },
+  {
+   "id": "tq-1677315",
+   "site": "tqueens",
+   "category": "life",
+   "title": "[멜로우쓰리디] 소동물 노즈워크 장난감",
+   "brand": "멜로우쓰리디",
+   "provide": "군고구마 기계 햄스터 노즈워크 장난감",
+   "deadline": "2026-12-07",
+   "announce": "2026-12-08",
+   "review": "12/09~12/23",
+   "applicants": 3,
+   "quota": 10,
+   "effort": 3,
+   "fit": 0.4,
+   "mission": "블로그 · 배송형",
+   "tags": [
+    "반려동물",
+    "경쟁 0.3:1"
+   ],
+   "notes": [
+    "반려동물(소동물)용 — 이 집엔 쓸 일이 없어 추천에서 뒤로 밀었어요(제외 키워드로 걸러도 돼요)",
+    "신청 3명 / 10명 모집",
+    "무료 배송형 · 선구매 없음"
+   ],
+   "url": "https://tqueens.net/taste/1677315",
+   "price": null,
+   "price_stated": false,
+   "curated": true,
+   "site_name": "택배의여왕"
+  },
+  {
+   "id": "dq-1679586",
+   "site": "dinnerqueen",
+   "category": "food",
+   "title": "[리리커피로스터리 랩] 굿애프터눈 드립백 13차",
+   "brand": "리리커피로스터리",
+   "provide": "굿애프터눈블렌드 드립백 10개입 1세트(18g, 고소묵직)",
+   "deadline": "2026-12-08",
+   "announce": "2026-12-09",
+   "review": "12/10~12/24",
+   "applicants": 91,
+   "quota": 8,
+   "effort": 4,
+   "mission": "블로그 · 키워드·영상 1개·배너·링크 필수",
+   "tags": [
+    "커피"
+   ],
+   "notes": [
+    "키워드 필수 · 영상 1개 · 배너·링크 필수(디너의여왕 공통 미션)",
+    "무료 배송형 · 선구매 없음"
+   ],
+   "url": "https://dinnerqueen.net/taste/1679586",
+   "price": null,
+   "price_stated": false,
+   "fit": 1,
+   "curated": true,
+   "site_name": "디너의여왕"
+  },
+  {
+   "id": "dq-1677322",
+   "site": "dinnerqueen",
+   "category": "food",
+   "title": "[닥터아람몰] 그레이스랩 알룰로스 1.35kg 0차",
+   "brand": "닥터아람몰",
+   "provide": "그레이스랩 알룰로스 1.35kg 1개",
+   "price": 13900,
+   "price_stated": true,
+   "deadline": "2026-12-07",
+   "announce": "2026-12-08",
+   "review": "12/09~12/23",
+   "applicants": 199,
+   "quota": 10,
+   "effort": 4,
+   "mission": "블로그 · 키워드·영상 1개·배너·링크 필수",
+   "tags": [
+    "대체당"
+   ],
+   "notes": [
+    "키워드 필수 · 영상 1개 · 배너·링크 필수(디너의여왕 공통 미션)",
+    "무료 배송형 · 선구매 없음"
+   ],
+   "url": "https://dinnerqueen.net/taste/1677322",
+   "fit": 1,
+   "curated": true,
+   "site_name": "디너의여왕"
+  }
+ ]
+}
