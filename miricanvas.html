@@ -552,15 +552,6 @@
             <p class="hint" id="tolHint" style="margin:0">색이 남거나 요소가 깎이면 조금씩 움직여 보세요. 보통 15~30%면 깔끔해요.</p>
           </div>
 
-          <div class="field" id="insetField">
-            <label for="inset">칸 가장자리 여백 <span class="hint">시트에 번호·테두리 선이 찍혀 있으면 2~4%</span></label>
-            <div class="range-row">
-              <input type="range" id="inset" min="0" max="10" value="0" step="1" aria-describedby="insetHint">
-              <span class="range-val" id="insetVal">0%</span>
-            </div>
-            <p class="hint" id="insetHint" style="margin:0">칸마다 가장자리를 이만큼 잘라낸 뒤 크롭해요. 시트에 칸 번호가 찍혀 있으면 올려 주세요.</p>
-          </div>
-
           <div class="field">
             <label class="check-line">
               <input type="checkbox" id="autoBg" checked>
@@ -750,7 +741,6 @@
     rows: 4,
     spec: 'miri',         // 'miri' | 'ogq'
     tol: 18,
-    inset: 0,             // 시트 칸 가장자리 여백(%)
     autoBg: true,
     feather: true,
     bg: 'checker',
@@ -850,16 +840,13 @@
   function processItem(it){
     return new Promise(function(resolve){
       var s = it.src;
-      var ins = (state.mode !== 'single' && state.inset > 0) ? state.inset / 100 : 0;
-      var sx0 = s.sx + s.sw * ins, sy0 = s.sy + s.sh * ins;
-      var sw0 = s.sw * (1 - ins * 2), sh0 = s.sh * (1 - ins * 2);
-      var w = Math.max(1, Math.round(sw0));
-      var h = Math.max(1, Math.round(sh0));
+      var w = Math.max(1, Math.round(s.sw));
+      var h = Math.max(1, Math.round(s.sh));
       var cv = document.createElement('canvas');
       cv.width = w; cv.height = h;
       var cx = cv.getContext('2d', { willReadFrequently: true });
       try{
-        cx.drawImage(s.img, sx0, sy0, sw0, sh0, 0, 0, w, h);
+        cx.drawImage(s.img, s.sx, s.sy, s.sw, s.sh, 0, 0, w, h);
       }catch(e){ resolve(null); return; }
       var img;
       try{ img = cx.getImageData(0, 0, w, h); }
@@ -1564,7 +1551,6 @@
     $('#rowsVal').textContent = state.rows;
     $('#cellCount').textContent = '= ' + (state.cols * state.rows) + '칸';
     $('#gridRow').hidden = state.mode === 'single';
-    $('#insetField').hidden = state.mode === 'single';
     $('#modeTag').textContent = state.mode === 'single' ? '개별 이미지' : (state.cols + '×' + state.rows + ' 시트');
     if(state.items.length) updateSrcInfo(countFiles());
   }
@@ -1645,20 +1631,6 @@
     $('#tolVal').textContent = tol.value + '%';
   }
   var tolTimer = null;
-  var inset = $('#inset');
-  function paintInset(){
-    var pct = (inset.value - inset.min) / (inset.max - inset.min) * 100;
-    inset.style.setProperty('--fill', pct + '%');
-    $('#insetVal').textContent = inset.value + '%';
-  }
-  inset.addEventListener('input', function(){
-    state.inset = +inset.value;
-    paintInset();
-    clearTimeout(tolTimer);
-    tolTimer = setTimeout(function(){ if(state.items.length) rebuild(); }, 260);
-  });
-  paintInset();
-
   tol.addEventListener('input', function(){
     state.tol = +tol.value;
     paintRange();
