@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1F5C46">
 <meta name="color-scheme" content="light">
-<meta name="description" content="택배배송형 블로그 체험단을 한 화면에. 사이트·카테고리 필터, 제외 키워드, 마감 임박순 정렬, 신청 체크까지 — 매일 아침 갱신되는 체험단 모음.">
+<meta name="description" content="배송형(택배)과 숙박(호텔·펜션) 블로그 체험단을 한 화면에. 사이트·카테고리 필터, 제외 키워드, 마감 임박순 정렬, 신청 체크까지 — 매일 아침 갱신되는 체험단 모음.">
 <meta property="og:title" content="체험단 모음 · 여행쪼아">
-<meta property="og:description" content="택배배송형 블로그 체험단 26건 — 경쟁률·마감·미션을 한 번에 보고 바로 신청.">
+<meta property="og:description" content="배송형·숙박 블로그 체험단 34건 — 경쟁률·마감·미션을 한 번에 보고 바로 신청.">
 <meta property="og:type" content="website">
 <title>체험단 모음 · 여행쪼아</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -240,6 +240,7 @@
   }
   .b-site{ background:var(--green-soft); color:#1B5340; }
   .b-cat{ background:#F3EEE3; color:#6B6455; }
+  .b-cat.b-stay{ background:#E6EEF7; color:#2C4E72; }
   .b-dday{ background:#F1EDE4; color:var(--ink-2); margin-left:auto; font-variant-numeric:tabular-nums; }
   .b-dday.warn{ background:var(--amber-soft); color:#7A5A28; }
   .b-dday.hot{ background:var(--red-soft); color:#8A3A26; }
@@ -357,9 +358,9 @@
 <div class="wrap">
 
   <header class="hero">
-    <div class="eyebrow">Delivery Campaigns</div>
+    <div class="eyebrow">Delivery &amp; Stay Campaigns</div>
     <h1>체험단 모음</h1>
-    <p class="lede">택배로 받아 쓰는 <b>배송형 블로그 체험단</b>만 모았어요. 경쟁률·마감·미션을 한눈에 보고, 쓰지 않을 키워드는 걸러내고, 신청한 건 체크해 두면 돼요.</p>
+    <p class="lede">택배로 받아 쓰는 <b>배송형</b>과 직접 묵어 보는 <b>숙박(호텔·펜션·카라반)</b> 블로그 체험단을 함께 모았어요. 경쟁률·마감·미션을 한눈에 보고, 쓰지 않을 키워드는 걸러내고, 신청한 건 체크해 두면 돼요.</p>
     <div class="hero-meta">
       <span class="pill">🕘 마지막 업데이트 <b id="updPill">불러오는 중</b></span>
       <span class="pill">📦 전체 <b id="totalPill">-</b></span>
@@ -402,7 +403,7 @@
       <div class="chips" id="siteChips" role="group" aria-label="사이트 필터"></div>
     </div>
     <div class="ctrl-group">
-      <div class="ctrl-head"><b>카테고리</b><span class="hint">받고 싶은 물건 종류</span></div>
+      <div class="ctrl-head"><b>카테고리</b><span class="hint">물건 종류 · 숙박</span></div>
       <div class="chips" id="catChips" role="group" aria-label="카테고리 필터"></div>
     </div>
     <div class="ctrl-group">
@@ -454,8 +455,8 @@
   var LS_APPLIED = 'campaigns.applied.v1';
   var LS_HIDE    = 'campaigns.hideApplied.v1';
 
-  var SITE_ORDER = ['reviewplace','tqueens','cloudreview','revu','dinnerqueen'];
-  var CAT_ORDER  = ['kids','food','beauty','life'];
+  var SITE_ORDER = ['reviewplace','tqueens','reviewnote','cloudreview','revu','dinnerqueen'];
+  var CAT_ORDER  = ['stay','kids','food','beauty','life'];
   var SORTS = [
     {key:'recommend', label:'추천순', sub:'선정확률×실속'},
     {key:'deadline',  label:'마감 임박순', sub:'마감일 가까운 순'},
@@ -538,7 +539,7 @@
   function won(n){ return num(n) + '원'; }
 
   /* ---------- fee / ratio ---------- */
-  var FALLBACK_PRICE = { kids:25000, food:15000, beauty:20000, life:15000 };
+  var FALLBACK_PRICE = { stay:120000, kids:25000, food:15000, beauty:20000, life:15000 };
   function ratio(c){
     var a = Number(c.applicants), q = Number(c.quota);
     if(!q) return null;
@@ -762,7 +763,7 @@
     return '<article class="c-card' + (c._applied ? ' is-applied' : '') + (c._closed ? ' is-closed' : '') + '" data-id="' + esc(c.id) + '">' +
       '<div class="c-top">' +
         '<span class="badge b-site">' + esc(c.site_name) + '</span>' +
-        '<span class="badge b-cat">' + esc(catName(c.category)) + '</span>' +
+        '<span class="badge b-cat' + (c.category === 'stay' ? ' b-stay' : '') + '">' + esc(catName(c.category)) + '</span>' +
         priceBadge +
         appliedBadge +
         ddayBadge(c) +
@@ -778,7 +779,7 @@
       '</div>' +
     '</article>';
   }
-  var catNames = { kids:'육아/키즈', food:'식품', beauty:'뷰티', life:'생활/기타' };
+  var catNames = { stay:'🏨 숙박', kids:'육아/키즈', food:'식품', beauty:'뷰티', life:'생활/기타' };
   function catName(id){
     if(data && data.categories){
       for(var i = 0; i < data.categories.length; i++){

@@ -1,7 +1,7 @@
 {
  "version": 1,
- "updated_at": "2026-12-02T07:35:00+09:00",
- "collected_note": "2026-12-02 07:10~07:35 조회 · 네이버 블로그(cute816) 기준 · 블로그 배송형만",
+ "updated_at": "2026-12-02T09:21:12+09:00",
+ "collected_note": "2026-12-02 07:10~09:30 조회 · 네이버 블로그(cute816) 기준 · 배송형+숙박 블로그 체험단",
  "sources": {
   "cloudreview": {
    "name": "클라우드리뷰",
@@ -16,7 +16,7 @@
   "reviewplace": {
    "name": "리뷰플레이스",
    "ok": true,
-   "count": 12
+   "count": 16
   },
   "revu": {
    "name": "레뷰",
@@ -27,6 +27,11 @@
    "name": "디너의여왕",
    "ok": true,
    "count": 2
+  },
+  "reviewnote": {
+   "name": "리뷰노트",
+   "ok": true,
+   "count": 4
   }
  },
  "categories": [
@@ -45,6 +50,10 @@
   {
    "id": "life",
    "name": "생활/기타"
+  },
+  {
+   "id": "stay",
+   "name": "🏨 숙박"
   }
  ],
  "campaigns": [
@@ -830,6 +839,267 @@
    "fit": 1,
    "curated": true,
    "site_name": "디너의여왕"
+  },
+  {
+   "id": "rp-324287",
+   "site": "reviewplace",
+   "category": "stay",
+   "title": "[경기/안산] 대부도 마리나 관광 호텔 추천해요♥",
+   "brand": "대부도마리나호텔",
+   "provide": "더블룸 1박 (2인 기준 · 업체 예약 상황에 따라 룸 변동)",
+   "price": null,
+   "price_stated": false,
+   "deadline": "2026-12-07",
+   "announce": "2026-12-08",
+   "review": "12/09~12/22",
+   "applicants": 8,
+   "quota": 10,
+   "mission": "블로그 1,000자↑ · 사진 15장↑ · 동영상 · 지도 · 키워드 링크 / 네이버 예약 방문자 리뷰도 필수",
+   "tags": [
+    "수도권",
+    "호텔",
+    "2인 기준"
+   ],
+   "notes": [
+    "안산 대부도 · 방아머리해수욕장 인접 · 조식 없음 · 무료 주차",
+    "일~목만 방문(금·토·공휴일·휴가철 불가) · 최소 2일 전 예약",
+    "2인 기준 객실 — 5세 이상 1인당 2만원 추가 결제",
+    "네이버 예약 후 블로그 포스팅 + 방문자 리뷰 모두 작성",
+    "무료 숙박형 · 선구매 없음"
+   ],
+   "url": "https://www.reviewplace.co.kr/pr/?id=324287",
+   "effort": 5,
+   "fit": 1,
+   "curated": true,
+   "site_name": "리뷰플레이스"
+  },
+  {
+   "id": "rp-323529",
+   "site": "reviewplace",
+   "category": "stay",
+   "title": "[경기/파주]컨디션 좋은 호텔 파주 유엔아이호텔♥",
+   "brand": "유엔아이호텔",
+   "provide": "유엔아이 호텔 1박 숙박권 (객실 랜덤배정)",
+   "price": null,
+   "price_stated": false,
+   "deadline": "2026-12-02",
+   "announce": "2026-12-03",
+   "review": "12/04~12/20",
+   "applicants": 10,
+   "quota": 5,
+   "mission": "블로그 1,000자↑ · 사진 20장↑ · 짧은 영상/움짤 · 해시태그 · 지도",
+   "tags": [
+    "수도권",
+    "호텔",
+    "오늘 마감"
+   ],
+   "notes": [
+    "모집 오늘(12/02) 마감 · 발표 12/03",
+    "파주 탄현면 · 일~금 방문(토 불가) · 무료 주차 · 최소 2일 전 예약",
+    "사진 최소 20장 + 짧은 동영상 1개 필수 · #파주무인텔 등 해시태그",
+    "예약 후 당일 취소·노쇼 불가",
+    "무료 숙박형 · 선구매 없음"
+   ],
+   "url": "https://www.reviewplace.co.kr/pr/?id=323529",
+   "effort": 5,
+   "fit": 1,
+   "curated": true,
+   "site_name": "리뷰플레이스"
+  },
+  {
+   "id": "rp-322475",
+   "site": "reviewplace",
+   "category": "stay",
+   "title": "[경기/파주] 중휴림으로 오세요~!",
+   "brand": "중휴림",
+   "provide": "1박 숙박 (객실 기본 입실료 2인 기준 / 객실당)",
+   "price": null,
+   "price_stated": false,
+   "deadline": "2026-12-28",
+   "announce": "2026-12-29",
+   "review": "12/30~01/11",
+   "applicants": 44,
+   "quota": 10,
+   "mission": "블로그 1,100자↑ · 사진 15장↑ · 동영상 · 지도 · 제목/본문 키워드",
+   "tags": [
+    "수도권",
+    "펜션",
+    "스파"
+   ],
+   "notes": [
+    "파주 스파펜션 · 인원 추가 3만원 · 숯+그릴 3만원 · 스파 3만원은 별도 부담",
+    "스파 이용 리뷰어 우선 선정(신청 시 체크) · 테마궁 객실 제외",
+    "일~금만 방문(토·공휴일·12/31·1/1 불가) · 무료 주차",
+    "포스팅 사진 원본을 업체에 전달해야 함",
+    "무료 숙박형 · 선구매 없음"
+   ],
+   "url": "https://www.reviewplace.co.kr/pr/?id=322475",
+   "effort": 5,
+   "fit": 1,
+   "curated": true,
+   "site_name": "리뷰플레이스"
+  },
+  {
+   "id": "rp-322472",
+   "site": "reviewplace",
+   "category": "stay",
+   "title": "[경기/파주] 중휴림으로 오세요~!",
+   "brand": "중휴림",
+   "provide": "1박 숙박 (객실 기본 입실료 2인 기준 / 객실당)",
+   "price": null,
+   "price_stated": false,
+   "deadline": "2026-12-07",
+   "announce": "2026-12-08",
+   "review": "12/09~12/21",
+   "applicants": 65,
+   "quota": 10,
+   "mission": "블로그 1,100자↑ · 사진 15장↑ · 동영상 · 지도 · 제목/본문 키워드",
+   "tags": [
+    "수도권",
+    "펜션",
+    "스파"
+   ],
+   "notes": [
+    "파주 스파펜션 · 인원 추가 3만원 · 숯+그릴 3만원 · 스파 3만원은 별도 부담",
+    "스파 이용 리뷰어 우선 선정(신청 시 체크) · 테마궁 객실 제외",
+    "일~금만 방문(토·공휴일 불가) · 방문 후 3일 내 업로드 권장",
+    "포스팅 사진 원본을 업체에 전달해야 함",
+    "무료 숙박형 · 선구매 없음"
+   ],
+   "url": "https://www.reviewplace.co.kr/pr/?id=322472",
+   "effort": 5,
+   "fit": 1,
+   "curated": true,
+   "site_name": "리뷰플레이스"
+  },
+  {
+   "id": "rn-1577537",
+   "site": "reviewnote",
+   "category": "stay",
+   "title": "[인천/강화군] 강화캠핑파크",
+   "brand": "강화캠핑파크",
+   "provide": "감성 카라반 숙박권 (2인 전용)",
+   "price": null,
+   "price_stated": false,
+   "deadline": "2026-12-08",
+   "announce": "2026-12-09",
+   "review": "12/09~12/22",
+   "applicants": 51,
+   "quota": 5,
+   "mission": "블로그 1,000자↑ · 사진 15장↑ · 동영상/GIF · 지도 · 공정위 표기",
+   "tags": [
+    "수도권",
+    "강화",
+    "카라반"
+   ],
+   "notes": [
+    "2인 전용 — 3인 이상은 체험 불가",
+    "초지대교 건너편 · 월·화·목·금·일 입실 15시 / 퇴실 11시",
+    "12/24·30·31 체험 불가 · 당일 예약·방문 불가",
+    "키워드 제목 1회 + 본문 3~5회",
+    "무료 숙박형 · 선구매 없음"
+   ],
+   "url": "https://www.reviewnote.co.kr/campaigns/1577537",
+   "effort": 5,
+   "fit": 1,
+   "curated": true,
+   "site_name": "리뷰노트"
+  },
+  {
+   "id": "rn-1568415",
+   "site": "reviewnote",
+   "category": "stay",
+   "title": "[인천/강화군] 석모도에 머물다",
+   "brand": "석모도에 머물다",
+   "provide": "복층형 통나무 펜션 1박 숙박권 (2인 기준 · 20만원 상당)",
+   "price": 200000,
+   "price_stated": true,
+   "deadline": "2026-12-10",
+   "announce": "2026-12-11",
+   "review": "12/11~12/24",
+   "applicants": 76,
+   "quota": 2,
+   "mission": "블로그 1,000자↑ · 사진 15장↑ · 동영상/GIF · 지도 · 공정위 표기",
+   "tags": [
+    "수도권",
+    "강화",
+    "펜션"
+   ],
+   "notes": [
+    "석모도 · 2인 기준 1박 · 바베큐·불멍은 별도 유료(사전 예약)",
+    "월~금·일 방문(15~21시) · 공휴일·성수기 제외 · 사전 예약 필수",
+    "낮·밤 숙소 분위기와 복층 객실, 주변 바다·석모대교 사진 요청",
+    "무료 숙박형 · 선구매 없음"
+   ],
+   "url": "https://www.reviewnote.co.kr/campaigns/1568415",
+   "effort": 5,
+   "fit": 1,
+   "curated": true,
+   "site_name": "리뷰노트"
+  },
+  {
+   "id": "rn-1578349",
+   "site": "reviewnote",
+   "category": "stay",
+   "title": "[인천/연수구] 스테이31",
+   "brand": "스테이31",
+   "provide": "스탠다드룸 1박 (투숙객 2인 제한)",
+   "price": null,
+   "price_stated": false,
+   "deadline": "2026-12-11",
+   "announce": "2026-12-12",
+   "review": "12/12~12/25",
+   "applicants": 17,
+   "quota": 4,
+   "mission": "블로그 1,000자↑ · 사진 15장↑ · 동영상/GIF · 지도 · 공정위 표기",
+   "tags": [
+    "수도권",
+    "송도",
+    "호텔"
+   ],
+   "notes": [
+    "송도 한라웨스턴파크 B동 · 투숙객 2인 제한",
+    "체크인 15시 / 체크아웃 11시 · 월·화·수·목·일 방문",
+    "센트럴파크·현대프리미엄아울렛·인천공항 접근성 강조",
+    "무료 숙박형 · 선구매 없음"
+   ],
+   "url": "https://www.reviewnote.co.kr/campaigns/1578349",
+   "effort": 5,
+   "fit": 1,
+   "curated": true,
+   "site_name": "리뷰노트"
+  },
+  {
+   "id": "rn-1572748",
+   "site": "reviewnote",
+   "category": "stay",
+   "title": "[경기/포천시] 새로운꿈펜션",
+   "brand": "새로운꿈펜션",
+   "provide": "토요 숙박권 (조식·석식 바베큐·핀란드식 사우나 무료)",
+   "price": null,
+   "price_stated": false,
+   "deadline": "2026-12-11",
+   "announce": "2026-12-12",
+   "review": "12/12~12/25",
+   "applicants": 34,
+   "quota": 5,
+   "mission": "블로그 1,000자↑ · 사진 15장↑ · 영상/GIF · 지도 + 클립 15초↑ · 유료광고 표시",
+   "tags": [
+    "수도권",
+    "포천",
+    "펜션"
+   ],
+   "notes": [
+    "산정호수 인근 · 토요일만 방문(15시~24시) · 당일 예약 불가",
+    "블로그 + 클립 둘 다 필수 · 5,000P 지급",
+    "조식·석식 바베큐·핀란드식 사우나 무료",
+    "무료 숙박형 · 선구매 없음"
+   ],
+   "url": "https://www.reviewnote.co.kr/campaigns/1572748",
+   "effort": 5,
+   "fit": 1,
+   "curated": true,
+   "site_name": "리뷰노트"
   }
  ]
 }
