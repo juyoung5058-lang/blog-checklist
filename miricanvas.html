@@ -552,6 +552,15 @@
             <p class="hint" id="tolHint" style="margin:0">색이 남거나 요소가 깎이면 조금씩 움직여 보세요. 보통 15~30%면 깔끔해요.</p>
           </div>
 
+          <div class="field" id="insetField">
+            <label for="inset">칸 가장자리 여백 <span class="hint">시트에 번호·테두리 선이 찍혀 있으면 2~4%</span></label>
+            <div class="range-row">
+              <input type="range" id="inset" min="0" max="10" value="0" step="1" aria-describedby="insetHint">
+              <span class="range-val" id="insetVal">0%</span>
+            </div>
+            <p class="hint" id="insetHint" style="margin:0">칸마다 가장자리를 이만큼 잘라낸 뒤 크롭해요. 시트에 칸 번호가 찍혀 있으면 올려 주세요.</p>
+          </div>
+
           <div class="field">
             <label class="check-line">
               <input type="checkbox" id="autoBg" checked>
@@ -741,6 +750,7 @@
     rows: 4,
     spec: 'miri',         // 'miri' | 'ogq'
     tol: 18,
+    inset: 0,             // 시트 칸 가장자리 여백(%)
     autoBg: true,
     feather: true,
     bg: 'checker',
@@ -840,13 +850,16 @@
   function processItem(it){
     return new Promise(function(resolve){
       var s = it.src;
-      var w = Math.max(1, Math.round(s.sw));
-      var h = Math.max(1, Math.round(s.sh));
+      var ins = (state.mode !== 'single' && state.inset > 0) ? state.inset / 100 : 0;
+      var sx0 = s.sx + s.sw * ins, sy0 = s.sy + s.sh * ins;
+      var sw0 = s.sw * (1 - ins * 2), sh0 = s.sh * (1 - ins * 2);
+      var w = Math.max(1, Math.round(sw0));
+      var h = Math.max(1, Math.round(sh0));
       var cv = document.createElement('canvas');
       cv.width = w; cv.height = h;
       var cx = cv.getContext('2d', { willReadFrequently: true });
       try{
-        cx.drawImage(s.img, s.sx, s.sy, s.sw, s.sh, 0, 0, w, h);
+        cx.drawImage(s.img, sx0, sy0, sw0, sh0, 0, 0, w, h);
       }catch(e){ resolve(null); return; }
       var img;
       try{ img = cx.getImageData(0, 0, w, h); }
@@ -985,7 +998,8 @@
     var row = $('#srcRow');
     row.hidden = state.items.length === 0;
     $('#srcInfo').textContent = '이미지 ' + nFiles + '장 · ' + state.items.length + '칸 감지' +
-      (state.mode === 'single' ? ' (개별)' : ' (' + state.cols + '×' + state.rows + ' 시트)');
+      (state.mode === 'single' ? ' (개별)' : ' (' + state.cols + '×' + state.rows + ' 시트)') +
+      ' · 칸 수를 바꾸려면 「전체 비우기」 후 다시 올려 주세요';
   }
 
   /* ============================================================
@@ -1084,9 +1098,9 @@
         '</div>' +
         '<div class="cut-img ' + bgClass[state.bg] + '" data-zoom="' + (it.url ? '1' : '') + '" role="' + (it.url ? 'button' : 'presentation') + '" tabindex="' + (it.url ? '0' : '-1') + '" aria-label="' + (it.url ? no + '번 컷 크게 보기' : '') + '">' + imgInner + '</div>' +
         '<div class="f-row"><label>요소명</label><button class="mini" type="button" data-copy="title">복사</button></div>' +
-        '<input class="t-title" type="text" value="' + esc(it.title) + '" placeholder="예) 파스텔 복주머니 설날 소품" ' + (it.empty ? 'disabled' : '') + '>' +
+        '<input class="t-title" type="text" value="' + esc(it.title) + '" placeholder="예) 파스텔 복주머니 설날 소품" aria-label="' + no + '번 컷 요소명" ' + (it.empty ? 'disabled' : '') + '>' +
         '<div class="f-row"><label>키워드 <b class="kw-n' + (kw === 25 ? ' ok' : '') + '">' + kw + '/25</b></label><button class="mini" type="button" data-copy="kw">복사</button></div>' +
-        '<textarea class="t-kw" rows="3" placeholder="설날, 새해, 복주머니, 파스텔 …" ' + (it.empty ? 'disabled' : '') + '>' + esc(it.keywords) + '</textarea>' +
+        '<textarea class="t-kw" rows="3" placeholder="설날, 새해, 복주머니, 파스텔 …" aria-label="' + no + '번 컷 키워드 25개" ' + (it.empty ? 'disabled' : '') + '>' + esc(it.keywords) + '</textarea>' +
         (it.warn ? '<div class="warn"><span aria-hidden="true">⚠️</span><span>' + esc(it.note || '단순 도형은 무료 요소 대체 사유로 반려될 수 있어요.') + '</span></div>' : '') +
         '<div class="cut-foot">' +
           '<button class="btn btn-tiny" type="button" data-ai="1"' + (it.empty ? ' disabled' : '') + '>✨ AI</button>' +
@@ -1550,6 +1564,7 @@
     $('#rowsVal').textContent = state.rows;
     $('#cellCount').textContent = '= ' + (state.cols * state.rows) + '칸';
     $('#gridRow').hidden = state.mode === 'single';
+    $('#insetField').hidden = state.mode === 'single';
     $('#modeTag').textContent = state.mode === 'single' ? '개별 이미지' : (state.cols + '×' + state.rows + ' 시트');
     if(state.items.length) updateSrcInfo(countFiles());
   }
@@ -1630,6 +1645,20 @@
     $('#tolVal').textContent = tol.value + '%';
   }
   var tolTimer = null;
+  var inset = $('#inset');
+  function paintInset(){
+    var pct = (inset.value - inset.min) / (inset.max - inset.min) * 100;
+    inset.style.setProperty('--fill', pct + '%');
+    $('#insetVal').textContent = inset.value + '%';
+  }
+  inset.addEventListener('input', function(){
+    state.inset = +inset.value;
+    paintInset();
+    clearTimeout(tolTimer);
+    tolTimer = setTimeout(function(){ if(state.items.length) rebuild(); }, 260);
+  });
+  paintInset();
+
   tol.addEventListener('input', function(){
     state.tol = +tol.value;
     paintRange();
