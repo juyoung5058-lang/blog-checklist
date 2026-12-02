@@ -116,14 +116,20 @@
   @media (max-width:760px){
     .tab{ flex:1 1 0; }
   }
-  @media (max-width:560px){
+  @media (max-width:700px){
     .sitebar-in{ padding:9px 8px; gap:4px; }
-    .tab{ font-size:11px; padding:7px 4px; gap:3px; }
+    .tab{ font-size:11px; padding:7px 3px; gap:3px; }
     .tab .tab-ico{ font-size:12px; }
+    .tab .tab-x{ display:none; }
+  }
+  @media (max-width:420px){
+    .sitebar-in{ padding:9px 6px; gap:3px; }
+    .tab{ font-size:10px; padding:7px 2px; gap:2px; letter-spacing:-.03em; }
+    .tab .tab-ico{ font-size:11px; }
   }
   @media (max-width:360px){
-    .tab{ font-size:10.5px; padding:7px 2px; }
-    .tab .tab-ico{ font-size:11px; }
+    .tab{ font-size:9px; padding:6px 1px; }
+    .tab .tab-ico{ font-size:10px; }
   }
   @media (prefers-reduced-motion: reduce){ .tab{ transition:none; } }
 
@@ -353,6 +359,7 @@
     <a class="tab" href="./keyword.html"><span class="tab-ico" aria-hidden="true">🔍</span>황금키워드</a>
     <a class="tab" href="./cardnews.html"><span class="tab-ico" aria-hidden="true">🎨</span>카드뉴스</a>
     <a class="tab" href="./campaigns.html" aria-current="page"><span class="tab-ico" aria-hidden="true">📦</span>체험단 모음</a>
+    <a class="tab" href="./miricanvas.html"><span class="tab-ico" aria-hidden="true">🖼️</span>미캔·OGQ<span class="tab-x"> 공방</span></a>
   </div>
 </nav>
 <div class="wrap">
