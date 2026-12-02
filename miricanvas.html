@@ -985,8 +985,7 @@
     var row = $('#srcRow');
     row.hidden = state.items.length === 0;
     $('#srcInfo').textContent = '이미지 ' + nFiles + '장 · ' + state.items.length + '칸 감지' +
-      (state.mode === 'single' ? ' (개별)' : ' (' + state.cols + '×' + state.rows + ' 시트)') +
-      ' · 칸 수를 바꾸려면 「전체 비우기」 후 다시 올려 주세요';
+      (state.mode === 'single' ? ' (개별)' : ' (' + state.cols + '×' + state.rows + ' 시트)');
   }
 
   /* ============================================================
@@ -1085,9 +1084,9 @@
         '</div>' +
         '<div class="cut-img ' + bgClass[state.bg] + '" data-zoom="' + (it.url ? '1' : '') + '" role="' + (it.url ? 'button' : 'presentation') + '" tabindex="' + (it.url ? '0' : '-1') + '" aria-label="' + (it.url ? no + '번 컷 크게 보기' : '') + '">' + imgInner + '</div>' +
         '<div class="f-row"><label>요소명</label><button class="mini" type="button" data-copy="title">복사</button></div>' +
-        '<input class="t-title" type="text" value="' + esc(it.title) + '" placeholder="예) 파스텔 복주머니 설날 소품" aria-label="' + no + '번 컷 요소명" ' + (it.empty ? 'disabled' : '') + '>' +
+        '<input class="t-title" type="text" value="' + esc(it.title) + '" placeholder="예) 파스텔 복주머니 설날 소품" ' + (it.empty ? 'disabled' : '') + '>' +
         '<div class="f-row"><label>키워드 <b class="kw-n' + (kw === 25 ? ' ok' : '') + '">' + kw + '/25</b></label><button class="mini" type="button" data-copy="kw">복사</button></div>' +
-        '<textarea class="t-kw" rows="3" placeholder="설날, 새해, 복주머니, 파스텔 …" aria-label="' + no + '번 컷 키워드 25개" ' + (it.empty ? 'disabled' : '') + '>' + esc(it.keywords) + '</textarea>' +
+        '<textarea class="t-kw" rows="3" placeholder="설날, 새해, 복주머니, 파스텔 …" ' + (it.empty ? 'disabled' : '') + '>' + esc(it.keywords) + '</textarea>' +
         (it.warn ? '<div class="warn"><span aria-hidden="true">⚠️</span><span>' + esc(it.note || '단순 도형은 무료 요소 대체 사유로 반려될 수 있어요.') + '</span></div>' : '') +
         '<div class="cut-foot">' +
           '<button class="btn btn-tiny" type="button" data-ai="1"' + (it.empty ? ' disabled' : '') + '>✨ AI</button>' +
