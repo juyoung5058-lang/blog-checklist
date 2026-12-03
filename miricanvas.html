@@ -479,7 +479,7 @@
         <h2 class="sec-title" id="t1">시트·이미지 올리기</h2>
         <span class="sec-tag" id="modeTag">4×4 시트</span>
       </div>
-      <p class="sec-desc">AI로 뽑은 4×4·6×4 시트를 통째로 넣거나, 이미 낱개로 잘린 PNG·JPG를 여러 장 넣어도 돼요. 여러 장을 한 번에 끌어다 놓아도 됩니다.</p>
+      <p class="sec-desc">AI로 뽑은 4×4·6×4 시트를 통째로 넣거나, 이미 낱개로 잘린 PNG·JPG를 여러 장 넣어도 돼요. 여러 장을 한 번에 끌어다 놓아도 됩니다. 칸 사이 빈 여백을 찾아 자르기 때문에 옆 그림이 섞이지 않아요.</p>
 
       <div class="modes" role="group" aria-label="올릴 이미지 종류">
         <button class="chip-btn" type="button" data-mode="4x4" aria-pressed="true">🔲 4×4 시트 (16컷)</button>
@@ -920,6 +920,161 @@
   }
 
   /* ============================================================
+     grid detect — 칸 사이 빈 여백(projection valley)으로 분할선 찾기
+  ============================================================ */
+  var GRID_ANALYZE_MAX = 900;   // 분석용 축소본 긴 변
+
+  // 그림(잉크) 마스크 — 투명 PNG면 알파로, 불투명 PNG면 테두리 중앙색과의 거리로
+  function buildInk(img){
+    var iw = img.naturalWidth, ih = img.naturalHeight;
+    if(!iw || !ih) return null;
+    var sc = Math.min(1, GRID_ANALYZE_MAX / Math.max(iw, ih));
+    var w = Math.max(16, Math.round(iw * sc));
+    var h = Math.max(16, Math.round(ih * sc));
+    var cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    var cx = cv.getContext('2d', { willReadFrequently: true });
+    try{
+      cx.clearRect(0, 0, w, h);
+      cx.drawImage(img, 0, 0, w, h);
+    }catch(e){ return null; }
+    var d;
+    try{ d = cx.getImageData(0, 0, w, h).data; }catch(e){ return null; }
+
+    var i, x, y, p4, sampled = 0, clear = 0;
+    for(i = 3; i < d.length; i += 36){ sampled++; if(d[i] < 16) clear++; }
+    var transparentBg = sampled > 0 && clear / sampled > 0.35;
+
+    var br = 255, bgc = 255, bb = 255;
+    if(!transparentBg){
+      var rs = [], gs = [], bs = [];
+      for(x = 0; x < w; x += 2){
+        p4 = x * 4; rs.push(d[p4]); gs.push(d[p4 + 1]); bs.push(d[p4 + 2]);
+        p4 = ((h - 1) * w + x) * 4; rs.push(d[p4]); gs.push(d[p4 + 1]); bs.push(d[p4 + 2]);
+      }
+      for(y = 0; y < h; y += 2){
+        p4 = (y * w) * 4; rs.push(d[p4]); gs.push(d[p4 + 1]); bs.push(d[p4 + 2]);
+        p4 = (y * w + w - 1) * 4; rs.push(d[p4]); gs.push(d[p4 + 1]); bs.push(d[p4 + 2]);
+      }
+      var med = function(a){ a.sort(function(u, v){ return u - v; }); return a[a.length >> 1]; };
+      br = med(rs); bgc = med(gs); bb = med(bs);
+    }
+
+    var mask = new Uint8Array(w * h), TH = 30, k = 0, dr, dg, db, a;
+    for(y = 0; y < h; y++){
+      for(x = 0; x < w; x++, k++){
+        p4 = k * 4;
+        a = d[p4 + 3];
+        if(a < 16){ mask[k] = 0; continue; }
+        if(transparentBg){ mask[k] = a >= 32 ? 1 : 0; continue; }
+        dr = d[p4] - br; dg = d[p4 + 1] - bgc; db = d[p4 + 2] - bb;
+        mask[k] = (dr * dr + dg * dg + db * db) > TH * TH ? 1 : 0;
+      }
+    }
+    return { mask: mask, w: w, h: h, sx: iw / w, sy: ih / h };
+  }
+
+  function inkCols(g, y0, y1){
+    var p = new Uint32Array(g.w), x, y, row;
+    for(y = y0; y < y1; y++){
+      row = y * g.w;
+      for(x = 0; x < g.w; x++){ if(g.mask[row + x]) p[x]++; }
+    }
+    return p;
+  }
+
+  function inkRows(g, x0, x1){
+    var p = new Uint32Array(g.h), x, y, row, n;
+    for(y = 0; y < g.h; y++){
+      row = y * g.w; n = 0;
+      for(x = x0; x < x1; x++){ if(g.mask[row + x]) n++; }
+      p[y] = n;
+    }
+    return p;
+  }
+
+  // 가장 비어 있는 열/행(여백 골짜기)을 고른다 — 비어 있는 폭이 같으면 이상 위치에 가까운 쪽
+  function valleyPos(p, lo, hi, ideal, cell){
+    var rad = Math.max(1, Math.round(cell * 0.015));
+    var bestX = -1, bestScore = Infinity, bestDist = Infinity, x, t, s, dist;
+    for(x = lo; x <= hi; x++){
+      s = 0;
+      for(t = x - rad; t <= x + rad; t++){
+        if(t >= 0 && t < p.length) s += p[t];
+      }
+      dist = Math.abs(x - ideal);
+      if(s < bestScore){ bestScore = s; bestDist = dist; bestX = x; }
+      else if(s === bestScore && dist < bestDist){ bestDist = dist; bestX = x; }
+    }
+    return bestX < 0 ? Math.round(ideal) : bestX;
+  }
+
+  // 칸 사이 경계선 count-1 개 — 이상 위치 ±30% 안에서 빈 곳을 찾고, seed(이전 추정)가 있으면 그 근처에서
+  function splitBoundaries(p, count, size, seed){
+    var bounds = [0];
+    if(count <= 1){ bounds.push(size); return bounds; }
+    var cell = size / count, prev = 0, k, ideal, lo, hi, best;
+    for(k = 1; k < count; k++){
+      ideal = (seed && seed[k] != null) ? seed[k] : size * k / count;
+      lo = Math.max(Math.ceil(prev + cell * 0.45), Math.floor(ideal - cell * 0.30));
+      hi = Math.min(Math.floor(size - (count - k) * cell * 0.45), Math.ceil(ideal + cell * 0.30));
+      if(hi <= lo){ lo = Math.max(prev + 2, Math.min(Math.round(ideal), size - 2)); hi = lo; }
+      best = valleyPos(p, lo, hi, ideal, cell);
+      if(best <= prev) best = prev + 1;
+      bounds.push(best);
+      prev = best;
+    }
+    bounds.push(size);
+    return bounds;
+  }
+
+  function uniformBounds(n, count){
+    var a = [], k;
+    for(k = 0; k <= count; k++) a.push(Math.round(n * k / count));
+    return a;
+  }
+
+  // 시트 전체에서 칸 경계를 찾는다 → { cols: [행마다 x경계], rows: [열마다 y경계] } (원본 픽셀 좌표)
+  // 1) 행 경계는 시트 전체 세로 밀도로, 2) 각 행 안에서 다시 가로 빈 열을 찾고,
+  // 3) 각 열 안에서 다시 세로 빈 행을 찾아 셀마다 이웃 그림을 침범하지 않는 경계를 쓴다.
+  function detectGrid(img, cols, rows){
+    var W = img.naturalWidth, H = img.naturalHeight, r, c, k, a;
+    var g = buildInk(img);
+    if(!g){
+      var fb = { cols: [], rows: [] };
+      for(r = 0; r < rows; r++) fb.cols.push(uniformBounds(W, cols));
+      for(c = 0; c < cols; c++) fb.rows.push(uniformBounds(H, rows));
+      return fb;
+    }
+    var rowSeed = splitBoundaries(inkRows(g, 0, g.w), rows, g.h);
+    var colSeed = splitBoundaries(inkCols(g, 0, g.h), cols, g.w);
+    var colB = [], rowB = [];
+    for(r = 0; r < rows; r++) colB.push(splitBoundaries(inkCols(g, rowSeed[r], rowSeed[r + 1]), cols, g.w, colSeed));
+    for(c = 0; c < cols; c++) rowB.push(splitBoundaries(inkRows(g, colSeed[c], colSeed[c + 1]), rows, g.h, rowSeed));
+
+    var out = { cols: [], rows: [] };
+    colB.forEach(function(arr){ out.cols.push(arr.map(function(v){ return Math.round(v * g.sx); })); });
+    rowB.forEach(function(arr){ out.rows.push(arr.map(function(v){ return Math.round(v * g.sy); })); });
+    out.cols.forEach(function(arr){ arr[arr.length - 1] = W; });
+    out.rows.forEach(function(arr){ arr[arr.length - 1] = H; });
+    for(r = 0; r < out.cols.length; r++){
+      a = out.cols[r];
+      for(k = 1; k < a.length - 1; k++){
+        if(a[k] <= a[k - 1]) a[k] = a[k - 1] + 1;
+        if(a[k] >= W - (a.length - 1 - k)) a[k] = W - (a.length - 1 - k);
+      }
+    }
+    for(c = 0; c < out.rows.length; c++){
+      a = out.rows[c];
+      for(k = 1; k < a.length - 1; k++){
+        if(a[k] <= a[k - 1]) a[k] = a[k - 1] + 1;
+        if(a[k] >= H - (a.length - 1 - k)) a[k] = H - (a.length - 1 - k);
+      }
+    }
+    return out;
+  }
+
+  /* ============================================================
      upload
   ============================================================ */
   function loadImage(url){
@@ -951,14 +1106,13 @@
           added++;
         }else{
           var cols = state.cols, rows = state.rows;
-          var cw = img.naturalWidth / cols;
-          var ch = img.naturalHeight / rows;
+          var grid = detectGrid(img, cols, rows);
           for(var r = 0; r < rows; r++){
             for(var c = 0; c < cols; c++){
-              var sx = Math.round(c * cw);
-              var sy = Math.round(r * ch);
-              var sw = Math.round((c === cols - 1 ? img.naturalWidth : (c + 1) * cw) - sx);
-              var sh = Math.round((r === rows - 1 ? img.naturalHeight : (r + 1) * ch) - sy);
+              var sx = grid.cols[r][c];
+              var sy = grid.rows[c][r];
+              var sw = grid.cols[r][c + 1] - sx;
+              var sh = grid.rows[c][r + 1] - sy;
               if(sw < 2 || sh < 2) continue;
               state.items.push(makeItem({ img: img, sx: sx, sy: sy, sw: sw, sh: sh }));
               added++;
@@ -1267,6 +1421,54 @@
     return out.slice(0, 25);
   }
 
+  // Gemini 모델 폴백 — 신규 키에서 2.5-flash가 막혀 404가 나므로 최신 모델부터 시도한다
+  var AI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash'];
+  var AI_MODEL_KEY = 'cn_gemini_model';   // 성공한 모델을 기억해 다음부터 먼저 쓴다
+
+  function aiModelOrder(){
+    var saved = readStore(AI_MODEL_KEY), order = [];
+    if(saved && AI_MODELS.indexOf(saved) >= 0) order.push(saved);
+    AI_MODELS.forEach(function(m){ if(order.indexOf(m) < 0) order.push(m); });
+    return order;
+  }
+
+  function aiModelGone(r){
+    if(!r) return true;
+    if(r.status === 404) return true;
+    var m = (r.j && r.j.error && r.j.error.message) || '';
+    return /no longer available|not found|not supported|does not exist|unsupported|deprecated/i.test(m);
+  }
+
+  function aiPost(model, key, body){
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key);
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function(res){
+      return res.json().catch(function(){ return null; }).then(function(j){
+        return { ok: res.ok, status: res.status, j: j, model: model };
+      });
+    });
+  }
+
+  function aiCall(key, body){
+    var order = aiModelOrder(), i = 0, last = null;
+    function next(){
+      if(i >= order.length){
+        return Promise.reject(new Error(last ? aiError(last.status, last.j) : 'Gemini 모델을 찾지 못했어요. 키를 새로 만들어 주세요.'));
+      }
+      var model = order[i++];
+      return aiPost(model, key, body).then(function(r){
+        if(r.ok){ store(AI_MODEL_KEY, model); return r; }
+        last = r;
+        if(aiModelGone(r)) return next();   // 모델이 없으면 다음 모델로
+        return r;                           // 키·한도 오류는 그대로 알린다
+      });
+    }
+    return next();
+  }
+
   function aiError(status, j){
     var m = (j && j.error && j.error.message) || '';
     if(status === 400 || status === 403){
@@ -1295,17 +1497,9 @@
             { inline_data: { mime_type: 'image/png', data: b64 } }
           ]
         }],
-        generationConfig: { temperature: 0.7, responseMimeType: 'application/json' }
+        generationConfig: { responseMimeType: 'application/json' }
       };
-      return fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(key), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      }).then(function(res){
-        return res.json().catch(function(){ return null; }).then(function(j){
-          return { ok: res.ok, status: res.status, j: j };
-        });
-      });
+      return aiCall(key, body);
     }).then(function(r){
       if(!r.ok) throw new Error(aiError(r.status, r.j));
       var cand = r.j && r.j.candidates && r.j.candidates[0];
@@ -1718,6 +1912,17 @@
   // 초기
   syncGrid();
   render();
+
+  // 검수용 읽기 전용 훅 — 분할 좌표와 결과 크기 확인
+  window.miriDebug = function(){
+    return {
+      mode: state.mode, cols: state.cols, rows: state.rows, inset: state.inset,
+      items: state.items.map(function(it){
+        return { id: it.id, sx: it.src.sx, sy: it.src.sy, sw: it.src.sw, sh: it.src.sh,
+          w: it.w, h: it.h, empty: it.empty, include: it.include, ai: it.ai, title: it.title };
+      })
+    };
+  };
 })();
 </script>
 </body>

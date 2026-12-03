@@ -1688,20 +1688,64 @@
     return String(s || '').replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
   }
 
+  // Gemini 모델 폴백 — 신규 키에서 2.5-flash가 막혀 404가 나므로 최신 모델부터 시도한다
+  var AI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash'];
+  var AI_MODEL_KEY = 'cn_gemini_model';   // 성공한 모델을 기억해 다음부터 먼저 쓴다
+
+  function aiModelOrder(){
+    var saved = read(AI_MODEL_KEY), order = [];
+    if(saved && AI_MODELS.indexOf(saved) >= 0) order.push(saved);
+    AI_MODELS.forEach(function(m){ if(order.indexOf(m) < 0) order.push(m); });
+    return order;
+  }
+
+  function aiModelGone(r){
+    if(!r) return true;
+    if(r.status === 404) return true;
+    var m = (r.j && r.j.error && r.j.error.message) || '';
+    return /no longer available|not found|not supported|does not exist|unsupported|deprecated/i.test(m);
+  }
+
+  function aiPost(model, key, body){
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key);
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function(res){
+      return res.json().catch(function(){ return null; }).then(function(j){
+        return { ok: res.ok, status: res.status, j: j, model: model };
+      });
+    });
+  }
+
+  function aiCallModels(key, body){
+    var order = aiModelOrder(), i = 0, last = null;
+    function next(){
+      if(i >= order.length){
+        if(!last) return Promise.reject(new Error('Gemini 모델을 찾지 못했어요. 키를 새로 만들어 주세요.'));
+        var m = (last.j && last.j.error && last.j.error.message) || ('요청 실패 (' + last.status + ')');
+        return Promise.reject(new Error(m));
+      }
+      var model = order[i++];
+      return aiPost(model, key, body).then(function(r){
+        if(r.ok){ store(AI_MODEL_KEY, model); return r; }
+        last = r;
+        if(aiModelGone(r)) return next();   // 모델이 없으면 다음 모델로
+        return r;                           // 키·한도 오류는 그대로 알린다
+      });
+    }
+    return next();
+  }
+
   function aiCall(prompt, onOk, onErr){
     var key = state.apiKey;
     if(!key){ onErr('Gemini API 키를 먼저 넣어 주세요.'); return; }
-    var url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(key);
-    fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.9, responseMimeType: 'application/json' }
-      })
-    }).then(function(res){
-      return res.json().then(function(j){ return { ok: res.ok, j: j, status: res.status }; });
-    }).then(function(r){
+    var body = {
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { responseMimeType: 'application/json' }
+    };
+    aiCallModels(key, body).then(function(r){
       if(!r.ok){
         var msg = (r.j && r.j.error && r.j.error.message) || ('요청 실패 (' + r.status + ')');
         throw new Error(msg);
