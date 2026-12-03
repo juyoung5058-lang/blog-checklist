@@ -1475,6 +1475,7 @@
       return 'Gemini 키가 올바르지 않거나 권한이 없어요. 카드뉴스 메이커에 저장한 키를 확인해 주세요. (' + (m || ('HTTP ' + status)) + ')';
     }
     if(status === 429) return 'Gemini 무료 한도를 잠깐 넘었어요. 1분 뒤 다시 시도해 주세요.';
+    if(status === 404) return 'Gemini가 쓸 수 있는 모델을 찾지 못했어요(404). 키를 새로 발급하면 최신 모델로 다시 시도해요. 구글 응답: ' + m;
     return 'AI 요청 실패 (' + status + ') ' + m;
   }
 
