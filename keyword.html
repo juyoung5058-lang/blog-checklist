@@ -697,8 +697,8 @@
             </div>
             <div class="api-group full">
               <div class="g-k">중계 프록시 주소 <span style="color:var(--red);font-weight:700">*</span></div>
-              <div class="g-s">아래 1단계에서 만든 Cloudflare Worker 주소 (브라우저에서는 네이버 검색광고 API를 직접 부를 수 없어요)</div>
-              <div class="field"><label for="proxyUrl">Worker 주소</label><input type="url" id="proxyUrl" autocomplete="off" spellcheck="false" placeholder="https://my-keyword.xxxx.workers.dev"></div>
+              <div class="g-s">이미 배포해 둔 중계 주소가 <b>기본으로 들어 있어요</b> — 그대로 두면 됩니다. (브라우저에서는 네이버 검색광고 API를 직접 부를 수 없어 중계가 필요해요)</div>
+              <div class="field"><label for="proxyUrl">Worker 주소</label><input type="url" id="proxyUrl" autocomplete="off" spellcheck="false" value="https://naver-keyword-proxy.cute816.workers.dev" placeholder="https://naver-keyword-proxy.cute816.workers.dev"></div>
             </div>
           </div>
           <div class="api-actions">
@@ -710,10 +710,11 @@
           <details class="guide" id="proxyGuide">
             <summary>프록시(Cloudflare Worker) 만들기 — 3단계 <span class="g-arrow">▾</span></summary>
             <div class="guide-body">
+              <p class="guide-note" style="margin-top:0"><b>지금은 이미 배포해 둔 중계 주소</b>(<code>naver-keyword-proxy</code>)가 기본으로 들어 있어 이 단계는 <b>건너뛰어도 됩니다</b>. 내 Worker로 바꿀 때만 아래를 따라 하세요.</p>
               <ol class="steps">
                 <li><b>Worker 만들기</b> — dash.cloudflare.com 로그인 → Workers &amp; Pages → Create → Worker. 아래 코드를 전부 붙여넣고 <code>Deploy</code>를 누르세요.</li>
                 <li><b>주소 복사</b> — 배포 후 나오는 <code>https://이름.계정.workers.dev</code> 주소를 위 <b>중계 프록시 주소</b> 칸에 붙여넣으세요.</li>
-                <li><b>키 넣고 분석</b> — 검색광고 API 3종과 프록시 주소를 채우고 <b>키 저장</b> → 시드 키워드를 넣고 <b>분석하기</b>. (오픈API 키는 선택) 무료 플랜으로 하루 10만 회까지 충분해요.</li>
+                <li><b>키 넣고 분석</b> — 검색광고 API 3종을 채우고(프록시 주소는 기본값 그대로) <b>키 저장</b> → 시드 키워드를 넣고 <b>분석하기</b>. (오픈API 키는 선택) 무료 플랜으로 하루 10만 회까지 충분해요.</li>
               </ol>
               <div class="code-head">
                 <span class="c-k">Cloudflare Worker 코드 (파일 1개)</span>
@@ -1165,6 +1166,10 @@ var WORKER_CODE = [
 /* =========================================================
    3. 상태
    ========================================================= */
+/* 이미 배포해 둔 Cloudflare Worker 중계 주소 — 비밀이 아니어서 공개 저장소에 둬도 됩니다.
+   검색광고 API 키·비밀키는 여기 넣지 않고 이 브라우저(localStorage)에만 저장합니다. */
+var DEFAULT_PROXY = 'https://naver-keyword-proxy.cute816.workers.dev';
+
 var state = {
   mode: 'demo',
   seed: '',
@@ -1172,7 +1177,7 @@ var state = {
   sort: 'volume',
   loading: false,
   result: null,
-  api: { saKey:'', saSecret:'', customerId:'', cliId:'', cliSecret:'', proxy:'' }
+  api: { saKey:'', saSecret:'', customerId:'', cliId:'', cliSecret:'', proxy: DEFAULT_PROXY }
 };
 
 function loadStored(){
@@ -1189,6 +1194,8 @@ function loadStored(){
         if (typeof d.api[k] === 'string') state.api[k] = d.api[k];
       });
     }
+    /* 예전에 빈 값으로 저장해 둔 경우에도 준비된 중계 주소는 유지한다. */
+    if (!state.api.proxy) state.api.proxy = DEFAULT_PROXY;
   } catch (e) { /* 저장값이 깨졌으면 무시 */ }
 }
 
@@ -2243,8 +2250,8 @@ function bind(){
   });
 
   byId('clearKeysBtn').addEventListener('click', function(){
-    state.api = { saKey:'', saSecret:'', customerId:'', cliId:'', cliSecret:'', proxy:'' };
-    Object.keys(map).forEach(function(id){ var el = byId(id); if (el) el.value = ''; });
+    state.api = { saKey:'', saSecret:'', customerId:'', cliId:'', cliSecret:'', proxy: DEFAULT_PROXY };
+    Object.keys(map).forEach(function(id){ var el = byId(id); if (el) el.value = (map[id] === 'proxy' ? DEFAULT_PROXY : ''); });
     saveStored();
     try { localStorage.removeItem(LS_KEY + '.blog'); } catch (e) {}
     byId('apiState').textContent = '저장된 키를 지웠어요.';
